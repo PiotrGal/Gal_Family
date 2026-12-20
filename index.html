@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a51c30">
 <title>Gał family tree</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="claude:search" content="An interactive family tree of the Gał, Otręba and Furczoń families from the Podhale region of Poland, traced back seven generations through Szaflary parish records. Pan and zoom the tree, open any person to edit their details, add relatives, upload photos and documents, and mark where a person appears on a scanned record. A genealogy chart with a records list, like a pedigree or ancestry tree.">
@@ -39,6 +40,25 @@ header p{margin:2px 0 0;font-size:14px;opacity:.9}
 #lang button{border:0;border-radius:0;min-width:0;padding:0 12px}
 #zoomer button{min-width:40px;padding:0 10px}
 @media(max-width:640px){header{padding:10px 12px;gap:8px}header h1{font-size:26px}header p{display:none}.tools{width:100%}.tools input{flex:1;width:auto}#zoomer{display:none!important}#hint{display:none}}
+</style>
+<style>
+@media(max-width:640px){
+header{padding:8px 10px 10px;gap:6px}
+header h1{font-size:22px}
+.hd p{font-size:12px}
+.tools{gap:6px}
+.tools input{flex:1 1 100%;order:-1;height:40px}
+.tools button{min-height:38px;padding:0 12px;font-size:15px}
+#tabTree,#tabRec{flex:1 1 auto}
+.vbar{padding:8px 10px;gap:6px}
+#viewer .vbar h2{font-size:17px;flex:1 1 100%}
+#viewer .vbar button{flex:1 1 0}
+#viewer .vside{max-height:38%}
+#records h1,#records h2{font-size:26px}
+#records{padding:14px 12px 60px}
+#panel{padding:12px 14px 40px}
+}
+header button,.vbar button,#panel button,#records button,#dlg button{touch-action:manipulation}
 </style>
 <header>
   <div class="hd">

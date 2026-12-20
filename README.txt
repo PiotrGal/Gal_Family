@@ -1,9 +1,7 @@
 Gał family tree - self-hosted copy (snapshot of 20 Dec 2026)
 
 Contents
-  index.html   the whole page (people, records and the English/Polski switch are built in)
-  scans/       highlighted parish-book scans
-  photos/      family photos and uploaded certificate extracts
+  index.html   the whole page: people, records, photos, scans and the English/Polski switch are all built in
 
 View it on your own computer
   Unzip the folder and double-click index.html. No internet needed except for the fonts.
