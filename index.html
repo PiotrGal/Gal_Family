@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gał family tree</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="An interactive family tree of the Gał, Otręba and Furczoń families from the Podhale region of Poland, traced back seven generations through Szaflary parish records. Pan and zoom the tree, open any person to edit their details, add relatives, upload photos and documents, and mark where a person appears on a scanned record. A genealogy chart with a records list, like a pedigree or ancestry tree.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#1b1b1d,#ececee);--mute:light-dark(#5d5d66,#a6a6b0);--line:light-dark(#9a9aa3,#62626c);--rule:light-dark(#e4e4e8,#2a2a30);--card:light-dark(#ffffff,#1c1c21);--m:light-dark(#fcecee,#2b191d);--f:light-dark(#ebf3ed,#16241b);--red:#a3162d;--redt:light-dark(#a3162d,#f07a8c);--pine:light-dark(#1d5a3c,#79c99f);--hl:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3,.nm{font-family:Alegreya,Georgia,serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--card)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+a{color:var(--pine)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:700}
+header p{margin:2px 0 0;font-size:14px;opacity:.9}
+.hd{flex:1 1 280px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input{height:40px;width:200px;border-radius:8px;border:0;padding:0 12px;background:#fff;color:#1b1b1d;font-size:16px}
+.tools button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.tools button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+#zoomer{display:flex;gap:4px}
+#lang{display:inline-flex;border:1px solid rgba(255,255,255,.5);border-radius:8px;overflow:hidden}
+#lang button{border:0;border-radius:0;min-width:0;padding:0 12px}
+#zoomer button{min-width:40px;padding:0 10px}
+@media(max-width:640px){header{padding:10px 12px;gap:8px}header h1{font-size:26px}header p{display:none}.tools{width:100%}.tools input{flex:1;width:auto}#zoomer{display:none!important}#hint{display:none}}
+</style>
+<header>
+  <div class="hd">
+    <h1 data-t="Gał family tree">Gał family tree</h1>
+    <p data-t="View-only copy, December 2026" style="display:block">View-only copy, December 2026</p>
+    <p data-t="Piotr Andrzej Gał's family in Podhale, traced through Szaflary parish books back to the early 1800s">Piotr Andrzej Gał's family in Podhale, traced through Szaflary parish books back to the early 1800s</p>
+  </div>
+  <div class="tools">
+    <input id="find" list="names" placeholder="Find a person" aria-label="Find a person" data-ta="placeholder|Find a person" autocomplete="off">
+    <datalist id="names"></datalist>
+    <span id="lang" role="group" aria-label="Language"><button id="lgEn" lang="en" aria-pressed="true">English</button><button id="lgPl" lang="pl" aria-pressed="false">Polski</button></span>
+    <button id="tabTree" aria-pressed="true" data-t="Tree">Tree</button>
+    <button id="tabRec" aria-pressed="false" data-t="Records">Records</button>
+    <span id="zoomer"><button id="zout" aria-label="Zoom out" data-ta="aria-label|Zoom out">−</button><button id="zin" aria-label="Zoom in" data-ta="aria-label|Zoom in">+</button><button id="zfit" data-t="Fit all">Fit all</button></span>
+  </div>
+</header>
+
+<style>
+main{flex:1;position:relative;overflow:hidden}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:var(--bg) radial-gradient(var(--rule) 1px,transparent 1px) 0 0/28px 28px}
+#stage.pan{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#lines{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+#lines path{fill:none;stroke:var(--line);stroke-width:2}
+#lines circle{fill:var(--ink);cursor:pointer}
+#lines circle.sel{fill:var(--red);r:9}
+#lines text{font:600 14px Inter,sans-serif;fill:var(--pine);text-anchor:middle;cursor:pointer}
+.card{position:absolute;width:200px;height:112px;padding:9px 11px;border-radius:10px;border:1px solid var(--rule);background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08);display:flex;gap:9px;cursor:pointer;user-select:none;overflow:hidden}
+.card.m{background:var(--m)}.card.f{background:var(--f)}
+.card.me{background:var(--red);color:#fff;border-color:var(--red)}
+.card.me .rl,.card.me .dt{color:#fff}
+.card.sel{outline:3px solid var(--hl);outline-offset:2px}
+.card.drag{opacity:.85;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:2}
+.card img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
+.card .nm{font-weight:700;font-size:17px;line-height:1.15}
+.card .ne{font-size:13px;line-height:1.3}
+.card .rl{font-size:12.5px;line-height:1.3;color:var(--mute)}
+.card .dt{font-size:13px;line-height:1.3}
+.card .dc{position:absolute;right:8px;bottom:6px;font-size:12px;color:var(--pine);font-weight:600}
+.card.me .dc{color:#fff}
+.rowl{position:absolute;width:220px;text-align:right;font:500 15px Inter,sans-serif;color:var(--mute)}
+#status{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--rule);padding:14px 18px;border-radius:10px;max-width:90%}
+#hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);background:var(--bg);padding:2px 8px;border-radius:6px}
+</style>
+<main>
+  <div id="stage" aria-label="Family tree" data-ta="aria-label|Family tree">
+    <div id="world"><svg id="lines"></svg><div id="rows"></div><div id="cards"></div></div>
+  </div>
+  <div id="status">Loading the family tree…</div>
+  <div id="hint" data-t="Drag to move around · scroll or pinch to zoom · tap a person to see details">Drag to move around · scroll or pinch to zoom · tap a person to see details</div>
+
+<style>
+#records{position:absolute;inset:0;overflow:auto;padding:20px 18px 60px;background:var(--bg)}
+#records .in{max-width:1100px;margin:0 auto}
+#records h2{font-size:30px;line-height:1.1;margin:6px 0 4px}
+#records>.in>p{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-bottom:28px}
+.rec{border:1px solid var(--rule);border-radius:12px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.rec h3{margin:0;font-size:19px;line-height:1.2}
+.meta{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);border-radius:99px;padding:2px 10px;font-size:13.5px;min-height:30px;background:transparent}
+.chip.on{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 22%,transparent)}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.ex{position:relative;overflow:hidden;border-radius:6px;border:1px solid var(--rule);background:#ddd;height:90px;cursor:zoom-in}
+.ex img{position:absolute;left:0;top:0;max-width:none}
+.ex i{position:absolute;border:3px solid var(--hl);background:rgba(242,183,5,.16);border-radius:3px}
+.src{font-size:13px;color:var(--mute)}
+</style>
+  <section id="records" hidden>
+    <div class="in">
+      <h2 data-t="Records and documents">Records and documents</h2>
+      <p data-t="Every record behind the tree. Scans show the highlighted entry; tap one to see the whole page and the people it names. Uploaded photos and documents appear here too.">Every record behind the tree. Scans show the highlighted entry; tap one to see the whole page and the people it names. Uploaded photos and documents appear here too.</p>
+      <div id="recList"></div>
+      <h3 data-t="Where to search further">Where to search further</h3>
+      <div class="links" style="margin-bottom:8px">
+        <a href="https://geneteka.genealodzy.pl/index.php?op=gt&amp;lang=eng&amp;w=06mp&amp;rid=7180&amp;bdm=B" target="_blank" rel="noopener" data-t="Geneteka index, Szaflary parish">Geneteka index, Szaflary parish</a>
+        <a href="https://skanoteka.genealodzy.pl/id4792" target="_blank" rel="noopener" data-t="Szaflary parish books (scans)">Szaflary parish books (scans)</a>
+        <a href="https://skanoteka.genealodzy.pl/id1855" target="_blank" rel="noopener" data-t="Szaflary civil copies 1890–1915 (scans)">Szaflary civil copies 1890–1915 (scans)</a>
+        <a href="https://www.szukajwarchiwach.gov.pl/" target="_blank" rel="noopener" data-t="Polish State Archives search">Polish State Archives search</a>
+      </div>
+      <p class="src" data-t="Scans: Polskie Towarzystwo Genealogiczne, skanoteka.genealodzy.pl; books held by the Szaflary parish and the National Archive in Kraków, Nowy Sącz branch.">Scans: Polskie Towarzystwo Genealogiczne, skanoteka.genealodzy.pl; books held by the Szaflary parish and the National Archive in Kraków, Nowy Sącz branch.</p>
+    </div>
+  </section>
+  <aside id="panel" hidden aria-label="Details" data-ta="aria-label|Details"></aside>
+</main>
+
+<style>
+#panel{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);border-left:1px solid var(--rule);box-shadow:-8px 0 24px rgba(0,0,0,.12);overflow:auto;padding:16px 18px 40px;z-index:20}
+#panel h2{margin:0;font-size:28px;line-height:1.1}
+.ph{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.ph img{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;cursor:zoom-in}
+.ph .x{margin-left:auto;flex:none}
+#panel>h3{font-size:19px;margin:20px 0 8px;padding-top:12px;border-top:1px solid var(--rule)}
+form.f{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+form.f label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+form.f label.w{grid-column:1/-1}
+form.f input,form.f textarea,form.f select{font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+form.f textarea{min-height:84px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pri{background:var(--red);color:#fff;border-color:var(--red)}
+.dang{color:var(--redt)}
+.fam dt{font-size:13px;color:var(--mute);margin-top:6px}
+.fam dd{margin:2px 0 0}
+.docs{display:flex;flex-direction:column;gap:12px}
+.info p{margin:4px 0}
+.saved{font-size:14px;color:var(--pine)}
+</style>
+
+<style>
+#viewer{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.vbar h2{margin:0 auto 0 0;font-size:22px;line-height:1.15;flex:1 1 240px}
+.vbody{flex:1;display:flex;min-height:0}
+.vimg{flex:1;overflow:auto;background:light-dark(#e9e9ec,#0b0b0d);padding:12px}
+.vwrap{position:relative;margin:0 auto;width:100%;max-width:1400px}
+.vwrap.zoom{width:220%;max-width:none}
+.vwrap img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.vwrap.marking{cursor:crosshair;touch-action:none}
+.mk{position:absolute;border:3px solid var(--hl);background:rgba(242,183,5,.10);border-radius:4px;pointer-events:none}
+.mk.on{border-width:4px;background:rgba(242,183,5,.22);box-shadow:0 0 0 9999px rgba(0,0,0,.28)}
+.mk span{position:absolute;left:-3px;bottom:100%;background:var(--hl);color:#1b1b1d;font:600 13px Inter,sans-serif;padding:1px 7px;border-radius:4px 4px 0 0;white-space:nowrap}
+.mk.draft{border-style:dashed}
+.vside{width:340px;flex:none;overflow:auto;padding:14px 16px 40px;border-left:1px solid var(--rule)}
+.vside h3{font-size:18px;margin:16px 0 6px}
+.pdf{padding:40px 20px;text-align:center}
+@media(max-width:760px){.vbody{flex-direction:column}.vside{width:auto;border-left:0;border-top:1px solid var(--rule);max-height:45%}.vimg{min-height:55%}}
+</style>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vt">
+  <div class="vbar">
+    <h2 id="vt"></h2>
+    <button id="vzoom" aria-pressed="false">Zoom in</button>
+    <button id="vmark" class="pri" hidden></button>
+    <button id="vunmark" hidden data-t="Remove mark">Remove mark</button>
+    <button id="vclose" data-t="Close">Close</button>
+  </div>
+  <div class="vbody">
+    <div class="vimg" id="vimg"><div class="vwrap" id="vwrap"></div></div>
+    <div class="vside" id="vside"></div>
+  </div>
+</div>
+
+<style>
+#dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#dlg>div{background:var(--bg);border-radius:12px;padding:18px;width:min(440px,100%);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#dlg h3{margin:0 0 10px;font-size:22px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;max-width:90%}
+</style>
+<div id="dlg" hidden><div id="dlgIn"></div></div>
+<div id="toast" hidden role="status"></div>
+<input type="file" id="fPhoto" accept="image/*" hidden>
+<input type="file" id="fDoc" accept="image/*,application/pdf" hidden>
+
+<script>
+{
+const W=200,H=112;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={people:new Map(),unions:new Map(),sources:new Map(),sel:null,kind:'p',tab:'tree',view:null,ro:false,got:{},draft:null};
+let db=null,assets=null,fitted=false,renderQ=false;
+const ROWS={840:"Piotr, brothers and sister",560:"Parents, aunts and uncles",280:"Grandparents",0:"Great-grandparents","-280":"2× great-grandparents","-560":"3× great-grandparents","-840":"4× great-grandparents"};
+
+/* ---------- language ---------- */
+let LANG=(()=>{try{return localStorage.getItem('treeLang')==='pl'?'pl':'en'}catch{return 'en'}})();
+const SNAP={"people": {"agnieszka-janik": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Janik", "name": "Agnieszka Babiarz", "notes": "Called \"Anna\" in the 1900 marriage index. Not in the death index for 1890–1912. If the 1912 death of Józef Babiarz (a widower of an Agnieszka) is her husband's, she died before 1890.", "pl": {"notes": "W indeksie ślubu z 1900 r. nazwana „Anna”. Brak w indeksie zgonów z lat 1890–1912. Jeśli zgon Józefa Babiarza w 1912 r. (wdowca po Agnieszce) dotyczy jej męża, zmarła przed 1890 r."}, "role": "3× great-grandmother", "side": "m", "x": -1320, "y": -560}, "agnieszka-skiba": {"born": "c. 1832", "bplace": "", "died": "Dec 29, 1914", "dplace": "Leśnica", "maiden": "Skiba", "name": "Agnieszka Furczoń", "notes": "Daughter of Wojciech Skiba and Julianna (surname hard to read), per her daughter Anna's 1877 baptism.", "pl": {"notes": "Córka Wojciecha Skiby i Julianny (nazwisko trudne do odczytania), według aktu chrztu jej córki Anny z 1877 r."}, "role": "3× great-grandmother", "side": "m", "x": -2600, "y": -560}, "agnieszka-topor": {"born": "c. 1842", "bplace": "", "died": "Oct 21, 1923", "dplace": "Leśnica, house 50", "maiden": "Topór", "name": "Agnieszka Otręba", "notes": "The 1923 death register shows she died on Oct 21 and was buried on Oct 23, aged 81, at Leśnica house 50; the index gives the burial date. Her brother Maciej Topór (son of Kazimierz and Teresa Rusnak) married Agnieszka Otręba, daughter of Jan Otręba and Anna Kamińska, in Bańska on Nov 8, 1870: the Topór and Otręba families were linked twice.", "pl": {"notes": "Księga zgonów z 1923 r. podaje, że zmarła 21 października, a pochowana została 23 października, w wieku 81 lat, w Leśnicy pod nr 50; indeks podaje datę pogrzebu. Jej brat Maciej Topór (syn Kazimierza i Teresy z Rusnaków) poślubił 8 listopada 1870 r. w Bańskiej Agnieszkę Otrębę, córkę Jana Otręby i Anny Kamińskiej: rodziny Toporów i Otrębów połączyły się więc dwukrotnie."}, "role": "3× great-grandmother", "side": "m", "x": 100, "y": -560}, "andrzej-babiarz": {"born": "Nov 23, 1873", "bplace": "Maruszyna, house 241", "died": "", "dplace": "", "maiden": "", "name": "Andrzej Babiarz", "notes": "No death for him in the Szaflary index for 1900–1944; he may have died later or elsewhere.", "pl": {"notes": "Brak jego zgonu w indeksie Szaflar z lat 1900–1944; mógł umrzeć później lub gdzie indziej."}, "role": "2× great-grandfather", "side": "m", "x": -1140, "y": -280}, "andrzej-bukowski": {"born": "c. 1830", "bplace": "", "died": "Jun 18, 1890", "dplace": "Maruszyna", "maiden": "", "name": "Andrzej Bukowski", "notes": "Died aged 60; the death index calls him the husband of Katarzyna Gubała. Married her Jun 6, 1848 aged 18; his parents were Józef Bukowski and Regina (maiden name probably Bieda; hard to read).", "pl": {"notes": "Zmarł w wieku 60 lat; indeks zgonów nazywa go mężem Katarzyny Gubały. Ożenił się z nią 6 czerwca 1848 r. w wieku 18 lat; jego rodzicami byli Józef Bukowski i Regina (z domu prawdopodobnie Bieda; trudne do odczytania)."}, "role": "4× great-grandfather", "side": "m", "x": -2020, "y": -840}, "andrzej-uncle": {"born": "Nov 6, 1969", "bplace": "", "died": "Nov 10, 1969", "dplace": "Kraków", "maiden": "", "name": "Andrzej Otręba", "notes": "", "photo": "", "role": "Uncle", "side": "m", "x": 220, "y": 560}, "andrzej-waliczek": {"born": "1911", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Andrzej Waliczek", "notes": "Son of Jan Waliczek and Katarzyna Mucha. Aged 28 at his 1939 marriage; lived at Leśnica house 9.", "pl": {"notes": "Syn Jana Waliczka i Katarzyny z Muchów. W chwili ślubu w 1939 r. miał 28 lat; mieszkał w Leśnicy pod nr 9.", "role": "Przybrany pradziadek (ojczym babci)"}, "role": "Step-great-grandfather", "side": "m", "x": -880, "y": 0}, "aniela": {"born": "Apr 9, 1909", "bplace": "Maruszyna", "died": "", "dplace": "", "maiden": "Babiarz", "name": "Aniela Otręba", "notes": "", "photo": "78e05275cd663878aa891b25b8b337de", "role": "Great-grandmother", "side": "m", "x": 100, "y": 0}, "anna-borowiec": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Borowiec", "name": "Anna Babiarz", "notes": "", "role": "4× great-grandmother", "side": "m", "x": -1140, "y": -840}, "anna-grandmother": {"born": "May 1, 1946", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Anna Gał", "notes": "Maiden name and parents not yet known.", "pl": {"notes": "Nazwisko panieńskie i rodzice jeszcze nieznani."}, "role": "Grandmother", "side": "f", "x": 1180, "y": 280}, "anna-kawianska": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Kawiańska (?)", "name": "Anna Otręba", "notes": "", "role": "4× great-grandmother", "side": "m", "x": 100, "y": -840}, "anna-sadelska": {"born": "c. 1865", "bplace": "", "died": "Mar 17, 1929", "dplace": "Leśnica, house 63", "maiden": "Sądelska", "name": "Anna Otręba", "notes": "First married Bartłomiej Mąka (45, widower of Katarzyna Jucha) in Leśnica on Jun 10, 1890. Their children Franciszek and Agnieszka Mąka died in 1894, and Józef Mąka in 1898, aged 3. As the widow Mąka she married Michał Otręba in 1903.", "pl": {"notes": "Najpierw poślubiła Bartłomieja Mąkę (45 lat, wdowca po Katarzynie z Juchów) w Leśnicy 10 czerwca 1890 r. Ich dzieci Franciszek i Agnieszka Mąka zmarły w 1894 r., a Józef Mąka w 1898 r. w wieku 3 lat. Jako wdowa Mąkowa wyszła w 1903 r. za Michała Otrębę."}, "role": "2× great-grandmother", "side": "m", "x": 100, "y": -280}, "anna-waksmundzka": {"born": "c. 1827", "bplace": "", "died": "", "dplace": "", "maiden": "Waksmundzka", "name": "Anna Sądelska", "notes": "Aged 16 when she married Jan Sądelski in Leśnica on Feb 27, 1843. Daughter of Wojciech and Anna Waksmundzki. Children include Marianna (c. 1848; widow of Jan Dziadkowiec, remarried 1877), Józef (c. 1862–1903) and Anna (c. 1865–1929).", "pl": {"notes": "Miała 16 lat, gdy 27 lutego 1843 r. poślubiła w Leśnicy Jana Sądelskiego. Córka Wojciecha i Anny Waksmundzkich. Wśród dzieci: Marianna (ok. 1848; wdowa po Janie Dziadkowcu, ponownie zamężna w 1877), Józef (ok. 1862–1903) i Anna (ok. 1865–1929)."}, "role": "3× great-grandmother", "side": "m", "x": -520, "y": -560}, "czeslawa": {"born": "Nov 17, 1969", "bplace": "", "died": "", "dplace": "", "maiden": "Gał", "name": "Czesława Gil", "notes": "", "role": "Aunt", "side": "f", "x": 1300, "y": 560}, "franciszka": {"born": "Feb 15, 1933", "bplace": "", "died": "", "dplace": "", "maiden": "Furczoń", "name": "Franciszka Otręba", "notes": "Born before her mother married, so she carried her mother's surname, Furczoń. Andrzej Waliczek was her stepfather.", "photo": "5225fbb35e98b5eecc1dfb058e2a7503", "pl": {"notes": "Urodziła się, zanim jej matka wyszła za mąż, więc nosiła nazwisko matki, Furczoń. Andrzej Waliczek był jej ojczymem."}, "role": "Grandmother", "side": "m", "x": 100, "y": 280}, "franciszka-father": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Unknown", "notes": "Franciszka's father is not known. She was born before her mother Maria Furczoń married Andrzej Waliczek in 1939, and carried her mother's surname.", "pl": {"name": "Nieznany", "notes": "Ojciec Franciszki jest nieznany. Urodziła się, zanim jej matka Maria Furczoń wyszła w 1939 r. za Andrzeja Waliczka, i nosiła nazwisko matki.", "role": "Pradziadek (ojciec Franciszki)"}, "role": "Great-grandfather (Franciszka's father)", "side": "m", "x": -160, "y": 0}, "jakub-otreba": {"born": "c. 1832", "bplace": "", "died": "Dec 4, 1891", "dplace": "Zaskale (per the index)", "maiden": "", "name": "Jakub Otręba", "notes": "", "role": "3× great-grandfather", "side": "m", "x": 460, "y": -560}, "jan-bukowski": {"born": "c. 1855", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Jan Bukowski", "notes": "Married Wiktoria Gubała Feb 11, 1878, aged 23, living at Maruszyna house 50.", "pl": {"notes": "Poślubił Wiktorię Gubałę 11 lutego 1878 r. w wieku 23 lat; mieszkał w Maruszynie pod nr 50."}, "role": "3× great-grandfather", "side": "m", "x": -1620, "y": -560}, "jan-furczon": {"born": "c. 1862", "bplace": "", "died": "Nov 2, 1918", "dplace": "Leśnica", "maiden": "", "name": "Jan Furczoń", "notes": "Son of Walenty Furczoń and Agnieszka Skiba. Died aged 56, a widower. His sisters also appear as daughters of Walenty and Agnieszka Skiba: Katarzyna married Józef Polański on Feb 3, 1892, and Marianna married Jan Bochnak on May 21, 1895, both in Leśnica.", "pl": {"notes": "Syn Walentego Furczonia i Agnieszki ze Skibów. Zmarł w wieku 56 lat jako wdowiec. Jego siostry także figurują jako córki Walentego i Agnieszki ze Skibów: Katarzyna poślubiła Józefa Polańskiego 3 lutego 1892 r., a Marianna Jana Bochnaka 21 maja 1895 r., obie w Leśnicy."}, "role": "2× great-grandfather", "side": "m", "x": -2420, "y": -280}, "jan-grandfather": {"born": "Aug 31, 1935", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Jan Otręba", "notes": "", "photo": "d5260f740f325f6c10d4734e230db0f7", "role": "Grandfather", "side": "m", "x": 460, "y": 280}, "jan-gryn": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Jan Gryń", "notes": "No Gryń deaths at all in the Szaflary index for 1890–1944, so he probably died before 1890.", "pl": {"notes": "W indeksie Szaflar z lat 1890–1944 nie ma żadnych zgonów Gryniów, więc zmarł prawdopodobnie przed 1890 r."}, "role": "3× great-grandfather", "side": "m", "x": -2860, "y": -560}, "jan-gubala": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Jan Gubała", "notes": "", "role": "4× great-grandfather", "side": "m", "x": -2640, "y": -840}, "jan-otreba4": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Jan Otręba", "notes": "", "role": "4× great-grandfather", "side": "m", "x": 460, "y": -840}, "jan-sadelski": {"born": "c. 1823", "bplace": "", "died": "Dec 15, 1896", "dplace": "Leśnica", "maiden": "", "name": "Jan Sądelski", "notes": "Son of Jan and Marianna Sądelski. Married Anna Waksmundzka in Leśnica on Feb 27, 1843, aged 19. Died aged 73, \"husband of Anna Waksmundzka\". Their son Józef Sądelski died in Leśnica on Jun 11, 1903, aged 41. Their daughter Marianna, widow of Jan Dziadkowiec, remarried in Leśnica in 1877.", "pl": {"notes": "Syn Jana i Marianny Sądelskich. Poślubił Annę Waksmundzką w Leśnicy 27 lutego 1843 r. w wieku 19 lat. Zmarł w wieku 73 lat jako „mąż Anny Waksmundzkiej”. Ich syn Józef Sądelski zmarł w Leśnicy 11 czerwca 1903 r. w wieku 41 lat. Ich córka Marianna, wdowa po Janie Dziadkowcu, ponownie wyszła za mąż w Leśnicy w 1877 r."}, "role": "3× great-grandfather", "side": "m", "x": -160, "y": -560}, "jan-uncle": {"born": "Jun 12, 1972", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Jan Otręba", "notes": "", "role": "Uncle", "side": "m", "x": -20, "y": 560}, "jozef-babiarz": {"born": "c. 1821 (probable)", "bplace": "", "died": "Dec 22, 1912 (probable)", "dplace": "Maruszyna", "maiden": "", "name": "Józef Babiarz", "notes": "Probable match: Józef Babiarz of Maruszyna died Dec 22, 1912, aged 91, \"widower of the late Agnes\". The entry does not give her maiden name, so this is not certain.", "pl": {"notes": "Prawdopodobne dopasowanie: Józef Babiarz z Maruszyny zmarł 22 grudnia 1912 r. w wieku 91 lat jako „wdowiec po śp. Agnieszce”. Wpis nie podaje jej nazwiska panieńskiego, więc nie jest to pewne."}, "role": "3× great-grandfather", "side": "m", "x": -960, "y": -560}, "kamil": {"born": "Jul 19, 2006", "bplace": "Joliet, IL USA", "died": "", "dplace": "", "maiden": "", "name": "Kamil Gał", "notes": "", "role": "Brother", "side": "self", "x": 1240, "y": 840}, "karol": {"born": "Nov 12, 1978", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Karol Gał", "notes": "", "role": "Uncle", "side": "f", "x": 1780, "y": 560}, "katarzyna-gal": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Wróbel", "name": "Katarzyna Gał", "notes": "Wedding to Wojciech is not in the Szaflary books up to 1944; it may be in a Nowy Targ parish or later.", "pl": {"notes": "Jej ślubu z Wojciechem nie ma w księgach Szaflar do 1944 r.; może być w parafii w Nowym Targu albo późniejszy."}, "role": "Great-grandmother", "side": "f", "x": 1180, "y": 0}, "katarzyna-gawron": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Gawron", "name": "Katarzyna Gubała", "notes": "", "role": "4× great-grandmother", "side": "m", "x": -3000, "y": -840}, "katarzyna-gryn": {"born": "", "bplace": "", "died": "before Nov 1918", "dplace": "", "maiden": "Gryń", "name": "Katarzyna Furczoń", "notes": "Daughter of Jan Gryń and Marianna Łukaszczyk. Jan was a widower by November 1918. No death found for her in the Szaflary index for 1890–1918.", "pl": {"died": "przed listopadem 1918", "notes": "Córka Jana Grynia i Marianny z Łukaszczyków. Jan był wdowcem w listopadzie 1918 r. W indeksie Szaflar z lat 1890–1918 nie znaleziono jej zgonu."}, "role": "2× great-grandmother", "side": "m", "x": -2780, "y": -280}, "katarzyna-gubala": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Gubała", "name": "Katarzyna Bukowska", "notes": "Married Andrzej Bukowski Jun 6, 1848, aged 19 (so born c. 1829). The record names only her mother, Agnieszka Gubała.", "pl": {"notes": "Poślubiła Andrzeja Bukowskiego 6 czerwca 1848 r. w wieku 19 lat (urodzona więc ok. 1829). Akt podaje tylko jej matkę, Agnieszkę Gubałę."}, "role": "4× great-grandmother", "side": "m", "x": -2380, "y": -840}, "kazimierz-topor": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Kazimierz Topór", "notes": "", "role": "4× great-grandfather", "side": "m", "x": -160, "y": -840}, "kinga": {"born": "Jun 12, 2003", "bplace": "Joliet, IL USA", "died": "", "dplace": "", "maiden": "", "name": "Kinga Gał", "notes": "", "role": "Sister", "side": "self", "x": 1000, "y": 840}, "lukasz": {"born": "May 16, 1992", "bplace": "Zakopane", "died": "", "dplace": "", "maiden": "", "name": "Łukasz Gał", "notes": "", "role": "Brother", "side": "self", "x": 280, "y": 840}, "maria-mother": {"born": "Mar 15, 1971", "bplace": "Leśnica, at home, house no. 198", "died": "", "dplace": "", "maiden": "Otręba", "name": "Maria Gał", "notes": "", "role": "Mother", "side": "m", "x": 460, "y": 560}, "maria-waliczek": {"born": "Oct 8, 1896", "bplace": "Leśnica, house 46", "died": "", "dplace": "", "maiden": "Furczoń", "name": "Maria Waliczek", "notes": "Baptised Marianna on Oct 11, 1896. Married Andrzej Waliczek in 1939 at 42, living at Leśnica house 45. Her brother Józef (born 1899) married Agnieszka Waliczek in 1922.", "pl": {"notes": "Ochrzczona jako Marianna 11 października 1896 r. W 1939 r., w wieku 42 lat, poślubiła Andrzeja Waliczka; mieszkała w Leśnicy pod nr 45. Jej brat Józef (ur. 1899) ożenił się w 1922 r. z Agnieszką Waliczek."}, "role": "Great-grandmother", "side": "m", "x": -520, "y": 0}, "marianna-babiarz": {"born": "Oct 23, 1881", "bplace": "Maruszyna, house 42", "died": "Jan 22, 1947", "dplace": "Biały Dunajec", "maiden": "Bukowska", "name": "Marianna Babiarz", "notes": "", "role": "2× great-grandmother", "side": "m", "x": -1500, "y": -280}, "marianna-lukaszczyk": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Łukaszczyk", "name": "Marianna Gryń", "notes": "No Gryń deaths at all in the Szaflary index for 1890–1944, so she probably died before 1890.", "pl": {"notes": "W indeksie Szaflar z lat 1890–1944 nie ma żadnych zgonów Gryniów, więc zmarła prawdopodobnie przed 1890 r."}, "role": "3× great-grandmother", "side": "m", "x": -3220, "y": -560}, "marta-stanek": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Stanek", "name": "Marta (?) Janik", "notes": "", "role": "4× great-grandmother", "side": "m", "x": -1760, "y": -840}, "michal-otreba": {"born": "Sep 12, 1877", "bplace": "Leśnica", "died": "Apr 15, 1943", "dplace": "Leśnica, house 156", "maiden": "", "name": "Michał Otręba", "notes": "", "role": "2× great-grandfather", "side": "m", "x": 460, "y": -280}, "pawel": {"born": "Apr 23, 1990", "bplace": "Zakopane", "died": "", "dplace": "", "maiden": "", "name": "Paweł Gał", "notes": "", "role": "Brother", "side": "self", "x": 40, "y": 840}, "piotr": {"born": "Apr 28, 1993", "bplace": "Zakopane", "died": "", "dplace": "", "maiden": "", "name": "Piotr Andrzej Gał", "notes": "", "role": "You", "side": "self", "x": 520, "y": 840}, "piotr-uncle": {"born": "1985", "bplace": "", "died": "1985", "dplace": "", "maiden": "", "name": "Piotr Gał", "notes": "Died at birth.", "pl": {"notes": "Zmarł przy porodzie."}, "role": "Uncle", "side": "f", "x": 2020, "y": 560}, "stanislaw-father": {"born": "May 18, 1966", "bplace": "Nowy Targ", "died": "", "dplace": "", "maiden": "", "name": "Stanisław Gał", "notes": "", "role": "Father", "side": "f", "x": 820, "y": 560}, "stanislaw-grandfather": {"born": "Aug 21, 1944", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Stanisław Gał", "notes": "", "role": "Grandfather", "side": "f", "x": 820, "y": 280}, "szczepan-janik": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Szczepan Janik", "notes": "", "role": "4× great-grandfather", "side": "m", "x": -1400, "y": -840}, "szymon-babiarz": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Szymon Babiarz", "notes": "", "role": "4× great-grandfather", "side": "m", "x": -780, "y": -840}, "teresa-rusnak": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "Rusnak (?)", "name": "Teresa Topór", "notes": "", "role": "4× great-grandmother", "side": "m", "x": -520, "y": -840}, "tomasz": {"born": "Aug 16, 1997", "bplace": "Oak Lawn, IL USA", "died": "", "dplace": "", "maiden": "", "name": "Tomasz Gał", "notes": "", "role": "Brother", "side": "self", "x": 760, "y": 840}, "walenty": {"born": "c. 1833", "bplace": "", "died": "Jan 27, 1893", "dplace": "Leśnica", "maiden": "", "name": "Walenty Furczoń", "notes": "Son of Andrzej Furczoń and Katarzyna (surname hard to read). A Walenty Furczoń, aged 24, married Katarzyna Gil in Leśnica on Sep 15, 1857; this may have been his first marriage. A Jan Furcoń, son of Andrzej and Katarzyna, died in Leśnica on Apr 17, 1894, aged 71 – very likely Walenty's older brother.", "pl": {"notes": "Syn Andrzeja Furczonia i Katarzyny (nazwisko trudne do odczytania). Walenty Furczoń, lat 24, poślubił Katarzynę Gil w Leśnicy 15 września 1857 r.; mogło to być jego pierwsze małżeństwo. Jan Furcoń, syn Andrzeja i Katarzyny, zmarł w Leśnicy 17 kwietnia 1894 r. w wieku 71 lat – najpewniej starszy brat Walentego."}, "role": "3× great-grandfather", "side": "m", "x": -2240, "y": -560}, "waliczek-uncle": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Stanisław Waliczek", "notes": "Son of Andrzej Waliczek and Maria, born after their 1939 marriage.", "pl": {"notes": "Syn Andrzeja Waliczka i Marii, urodzony po ich ślubie w 1939 r.", "role": "Przyrodni brat babci"}, "role": "Great-uncle", "side": "m", "x": -700, "y": 280}, "wiktoria-gubala": {"born": "c. 1857", "bplace": "", "died": "", "dplace": "", "maiden": "Gubała", "name": "Wiktoria Bukowska", "notes": "Married Jan Bukowski Feb 11, 1878, aged 21. Not found in the death index for 1890–1944. A Wiktoria Bukowska who died in Maruszyna in 1923 was a different woman (née Gawron, aged 55).", "pl": {"notes": "Poślubiła Jana Bukowskiego 11 lutego 1878 r. w wieku 21 lat. Brak jej w indeksie zgonów z lat 1890–1944. Wiktoria Bukowska, która zmarła w Maruszynie w 1923 r., to inna kobieta (z domu Gawron, lat 55)."}, "role": "3× great-grandmother", "side": "m", "x": -1980, "y": -560}, "wladyslaw": {"born": "Feb 1, 1906", "bplace": "Leśnica", "died": "", "dplace": "", "maiden": "", "name": "Władysław Otręba", "notes": "", "role": "Great-grandfather", "side": "m", "x": 460, "y": 0}, "wojciech-gal": {"born": "", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Wojciech Gał", "notes": "Lead, not confirmed: Szaflary parish births list a Wojciech Gał and Anna Wróbel in Leśnica with children born 1907–1919 (Józef, Jan, Aniela, Władysław, Marianna, Franciszek, Ludwika) – the same Gał–Wróbel pairing a generation earlier, so possibly relatives.", "pl": {"notes": "Trop, niepotwierdzony: księgi urodzeń parafii Szaflary wymieniają Wojciecha Gała i Annę Wróbel w Leśnicy z dziećmi urodzonymi w latach 1907–1919 (Józef, Jan, Aniela, Władysław, Marianna, Franciszek, Ludwika) – ta sama para nazwisk Gał–Wróbel pokolenie wcześniej, więc możliwe, że to krewni."}, "role": "Great-grandfather", "side": "f", "x": 820, "y": 0}, "wojciech-uncle": {"born": "Jun 9, 1975", "bplace": "", "died": "", "dplace": "", "maiden": "", "name": "Wojciech Gał", "notes": "", "role": "Uncle", "side": "f", "x": 1540, "y": 560}, "zofia": {"born": "Aug 20, 1968", "bplace": "", "died": "", "dplace": "", "maiden": "Gał", "name": "Zofia Paluch", "notes": "", "role": "Aunt", "side": "f", "x": 1060, "y": 560}}, "unions": {"u-babiarz": {"a": "marianna-babiarz", "b": "andrzej-babiarz", "kids": ["aniela"], "married": "Feb 20, 1900", "note": "", "place": "Maruszyna"}, "u-babiarz2": {"a": "agnieszka-janik", "b": "jozef-babiarz", "kids": ["andrzej-babiarz"], "married": "", "note": "", "place": ""}, "u-babiarz3": {"a": "anna-borowiec", "b": "szymon-babiarz", "kids": ["jozef-babiarz"], "married": "", "note": "", "place": ""}, "u-bukowski": {"a": "wiktoria-gubala", "b": "jan-bukowski", "kids": ["marianna-babiarz"], "married": "Feb 11, 1878", "note": "Read from the scanned Maruszyna marriage book 1869–1942 (1878 no. 4). Groom Jan Bukowski, 23, house 50, son of Andrzej Bukowski and Katarzyna Gubała. Bride Wiktoria, 21, daughter of Jan Gubała and Katarzyna Gawron. Both fathers consented.", "pl": {"note": "Odczytane ze skanu księgi ślubów Maruszyny 1869–1942 (1878 nr 4). Pan młody Jan Bukowski, lat 23, nr 50, syn Andrzeja Bukowskiego i Katarzyny Gubały. Panna młoda Wiktoria, lat 21, córka Jana Gubały i Katarzyny Gawron. Obaj ojcowie wyrazili zgodę."}, "place": "Maruszyna"}, "u-bukowski2": {"a": "katarzyna-gubala", "b": "andrzej-bukowski", "kids": ["jan-bukowski"], "married": "Jun 6, 1848", "note": "Read from the scanned Maruszyna marriage book 1847–1869 (1848 no. 3). Groom Andrzej, 18, house 150, son of Józef Bukowski and Regina (née Bieda?). Bride Katarzyna, 19, daughter of Agnieszka Gubała.", "pl": {"note": "Odczytane ze skanu księgi ślubów Maruszyny 1847–1869 (1848 nr 3). Pan młody Andrzej, lat 18, nr 150, syn Józefa Bukowskiego i Reginy (z d. Bieda?). Panna młoda Katarzyna, lat 19, córka Agnieszki Gubały."}, "place": "Maruszyna"}, "u-furczon": {"a": "katarzyna-gryn", "b": "jan-furczon", "kids": ["maria-waliczek"], "married": "", "note": "", "place": ""}, "u-furczon2": {"a": "agnieszka-skiba", "b": "walenty", "kids": ["jan-furczon"], "married": "", "note": "", "place": ""}, "u-gal-gg": {"a": "katarzyna-gal", "b": "wojciech-gal", "kids": ["stanislaw-grandfather"], "married": "", "note": "", "place": ""}, "u-gal-gp": {"a": "anna-grandmother", "b": "stanislaw-grandfather", "kids": ["stanislaw-father", "zofia", "czeslawa", "wojciech-uncle", "karol", "piotr-uncle"], "married": "", "note": "", "place": ""}, "u-gryn": {"a": "marianna-lukaszczyk", "b": "jan-gryn", "kids": ["katarzyna-gryn"], "married": "", "note": "", "place": ""}, "u-gubala": {"a": "katarzyna-gawron", "b": "jan-gubala", "kids": ["wiktoria-gubala"], "married": "", "note": "", "place": ""}, "u-janik": {"a": "marta-stanek", "b": "szczepan-janik", "kids": ["agnieszka-janik"], "married": "", "note": "", "place": ""}, "u-maria-single": {"a": "maria-waliczek", "b": "franciszka-father", "kids": ["franciszka"], "married": "", "note": "", "place": ""}, "u-otreba-gg": {"a": "aniela", "b": "wladyslaw", "kids": ["jan-grandfather"], "married": "Jun 7, 1932", "note": "", "place": "Maruszyna"}, "u-otreba-gp": {"a": "franciszka", "b": "jan-grandfather", "kids": ["jan-uncle", "andrzej-uncle", "maria-mother"], "married": "", "note": "", "place": ""}, "u-otreba2": {"a": "anna-sadelska", "b": "michal-otreba", "kids": ["wladyslaw"], "married": "Jun 30, 1903", "note": "", "place": "Leśnica"}, "u-otreba3": {"a": "agnieszka-topor", "b": "jakub-otreba", "kids": ["michal-otreba"], "married": "", "note": "", "place": ""}, "u-otreba4": {"a": "anna-kawianska", "b": "jan-otreba4", "kids": ["jakub-otreba"], "married": "", "note": "", "place": ""}, "u-parents": {"a": "maria-mother", "b": "stanislaw-father", "kids": ["pawel", "lukasz", "piotr", "tomasz", "kinga", "kamil"], "married": "September 30, 1989", "note": "", "place": ""}, "u-sadelski": {"a": "anna-waksmundzka", "b": "jan-sadelski", "kids": ["anna-sadelska"], "married": "Feb 27, 1843", "note": "Read from the scanned marriage book (1843 no. 6).", "pl": {"note": "Odczytane ze skanu księgi ślubów (1843 nr 6)."}, "place": "Leśnica"}, "u-topor": {"a": "teresa-rusnak", "b": "kazimierz-topor", "kids": ["agnieszka-topor"], "married": "", "note": "", "place": ""}, "u-waliczek": {"a": "andrzej-waliczek", "b": "maria-waliczek", "kids": ["waliczek-uncle"], "married": "Jun 17, 1939", "note": "", "place": "Leśnica"}}, "sources": {"s-1843-m": {"date": "Feb 27, 1843", "file": "scans/1843-sadelski-waksmundzka.jpg", "kind": "scan", "marks": [{"h": 0.1217, "p": "jan-sadelski", "w": 0.8367, "x": 0.0133, "y": 0.2104}], "note": "House 54. Groom Joannes, son of Jan and Marianna Sądelski, aged 19. Bride Anna, daughter of Wojciech and Anna Waksmundzki, aged 16. The month is not written on this page; it continues February from the facing page, and the civil consent is dated Feb 24, 1843. Not in the online index: read from the scanned book.", "people": ["jan-sadelski", "anna-waksmundzka"], "pl": {"note": "Dom nr 54. Pan młody Joannes, syn Jana i Marianny Sądelskich, lat 19. Panna młoda Anna, córka Wojciecha i Anny Waksmundzkich, lat 16. Na tej stronie nie wpisano miesiąca; kontynuuje luty ze strony obok, a zgoda władz cywilnych nosi datę 24 lutego 1843 r. Brak w indeksie online: odczytane ze skanu księgi.", "ref": "Śluby parafii Szaflary, księga Leśnicy 1786–1867, 1843 nr 6", "title": "Ślub Jana Sądelskiego i Anny Waksmundzkiej"}, "place": "Leśnica", "ref": "Szaflary parish marriages, Leśnica book 1786–1867, 1843 no. 6", "title": "Marriage of Jan Sądelski and Anna Waksmundzka", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=4792&sy=4520&kt=1&plik=026.jpg&x=1500&y=300&zoom=1.0", "url2": ""}, "s-1857-m": {"date": "Sep 15, 1857", "file": "", "kind": "index", "marks": [], "note": "Read from the scan, not the index: Walenty, aged 24½, son of the late Andrzej Furczoń. Not yet confirmed as the same man.", "people": ["walenty"], "pl": {"note": "Odczytane ze skanu, nie z indeksu: Walenty, lat 24½, syn zmarłego Andrzeja Furczonia. Jeszcze nie potwierdzono, że to ten sam człowiek.", "ref": "Śluby Leśnica 1857, nr 5", "title": "Ślub Walentego Furczonia i Katarzyny Gil (możliwe pierwsze małżeństwo)"}, "place": "Leśnica, house 45", "ref": "Leśnica marriages 1857, no. 5", "title": "Marriage of Walenty Furczoń and Katarzyna Gil (possible first marriage)", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=4792&sy=4520&kt=1&plik=036.jpg", "url2": ""}, "s-1873-andrzej": {"date": "Nov 23, 1873", "file": "scans/1873-babiarz-andrzej.jpg", "kind": "scan", "marks": [{"h": 0.1267, "p": "andrzej-babiarz", "w": 0.9836, "x": 0.0082, "y": 0.0532}, {"h": 0.1267, "p": "jozef-babiarz", "w": 0.9836, "x": 0.0082, "y": 0.0532}, {"h": 0.1267, "p": "agnieszka-janik", "w": 0.9836, "x": 0.0082, "y": 0.0532}, {"h": 0.1267, "p": "szymon-babiarz", "w": 0.9836, "x": 0.0082, "y": 0.0532}, {"h": 0.1267, "p": "anna-borowiec", "w": 0.9836, "x": 0.0082, "y": 0.0532}, {"h": 0.1267, "p": "szczepan-janik", "w": 0.9836, "x": 0.0082, "y": 0.0532}, {"h": 0.1267, "p": "marta-stanek", "w": 0.9836, "x": 0.0082, "y": 0.0532}], "note": "Left-hand page, first entry. Father Józef Babiarz, son of Szymon and Anna Borowiec; mother Agnieszka Janik, daughter of Szczepan and Marta (?) Stanek.", "people": ["andrzej-babiarz", "jozef-babiarz", "agnieszka-janik", "szymon-babiarz", "anna-borowiec", "szczepan-janik", "marta-stanek"], "pl": {"note": "Lewa strona, pierwszy wpis. Ojciec Józef Babiarz, syn Szymona i Anny z Borowców; matka Agnieszka Janik, córka Szczepana i Marty (?) ze Stanków.", "ref": "Urodzenia Maruszyna 1873, nr 21", "title": "Chrzest Andrzeja Babiarza"}, "place": "Maruszyna, house 241", "ref": "Maruszyna births 1873, no. 21", "title": "Baptism of Andrzej Babiarz", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=4792&sy=3580&kt=1&plik=054.jpg&x=700&y=450&zoom=2.2", "url2": ""}, "s-1877-anna": {"date": "1877", "file": "scans/1877-furczon-anna.jpg", "kind": "scan", "marks": [{"h": 0.1141, "p": "walenty", "w": 0.9688, "x": 0.0156, "y": 0.7554}, {"h": 0.1141, "p": "agnieszka-skiba", "w": 0.9688, "x": 0.0156, "y": 0.7554}], "note": "Left-hand page, entry 18. Anna was a daughter of Walenty Furczoń and Agnieszka Skiba; she died in 1894, aged 16. The entry also names Walenty's parents, Andrzej Furczoń and Katarzyna, and Agnieszka's parents, Wojciech Skiba and Julianna (both mothers' surnames are hard to read).", "people": ["walenty", "agnieszka-skiba"], "pl": {"note": "Lewa strona, wpis 18. Anna była córką Walentego Furczonia i Agnieszki ze Skibów; zmarła w 1894 r. w wieku 16 lat. Wpis podaje też rodziców Walentego, Andrzeja Furczonia i Katarzynę, oraz rodziców Agnieszki, Wojciecha Skibę i Juliannę (nazwiska obu matek trudne do odczytania).", "ref": "Urodzenia Leśnica 1877, nr 18", "title": "Chrzest Anny Furczoń, siostry Jana"}, "place": "Leśnica, house 45", "ref": "Leśnica births 1877, no. 18", "title": "Baptism of Anna Furczoń, sister of Jan", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=4792&sy=3560&kt=1&plik=033.jpg&x=700&y=800&zoom=2.2", "url2": ""}, "s-1877-michal": {"date": "Sep 12, 1877", "file": "scans/1877-otreba-michal.jpg", "kind": "scan", "marks": [{"h": 0.1166, "p": "michal-otreba", "w": 0.9394, "x": 0.0152, "y": 0.4309}, {"h": 0.1166, "p": "jakub-otreba", "w": 0.9394, "x": 0.0152, "y": 0.4309}, {"h": 0.1166, "p": "agnieszka-topor", "w": 0.9394, "x": 0.0152, "y": 0.4309}, {"h": 0.1166, "p": "jan-otreba4", "w": 0.9394, "x": 0.0152, "y": 0.4309}, {"h": 0.1166, "p": "anna-kawianska", "w": 0.9394, "x": 0.0152, "y": 0.4309}, {"h": 0.1166, "p": "kazimierz-topor", "w": 0.9394, "x": 0.0152, "y": 0.4309}, {"h": 0.1166, "p": "teresa-rusnak", "w": 0.9394, "x": 0.0152, "y": 0.4309}], "note": "Right-hand page, entry 25. Names his parents, Jakub Otręba and Agnieszka Topór, and all four grandparents: Jan Otręba and Anna Kawiańska (?), Kazimierz Topór and Teresa Rusnak (?).", "people": ["michal-otreba", "jakub-otreba", "agnieszka-topor", "jan-otreba4", "anna-kawianska", "kazimierz-topor", "teresa-rusnak"], "pl": {"note": "Prawa strona, wpis 25. Podaje jego rodziców, Jakuba Otrębę i Agnieszkę Topór, oraz wszystkich czworo dziadków: Jana Otrębę i Annę Kawiańską (?), Kazimierza Topora i Teresę Rusnak (?).", "ref": "Urodzenia Leśnica 1877, nr 25", "title": "Chrzest Michała Otręby"}, "place": "Leśnica", "ref": "Leśnica births 1877, no. 25", "title": "Baptism of Michał Otręba", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=4792&sy=3560&kt=1&plik=033.jpg&x=700&y=800&zoom=2.2", "url2": ""}, "s-1881-marianna": {"date": "Oct 23, 1881", "file": "scans/1881-bukowska-marianna.jpg", "kind": "scan", "marks": [{"h": 0.1267, "p": "marianna-babiarz", "w": 0.9833, "x": 0.0083, "y": 0.4715}, {"h": 0.1267, "p": "jan-bukowski", "w": 0.9833, "x": 0.0083, "y": 0.4715}, {"h": 0.1267, "p": "wiktoria-gubala", "w": 0.9833, "x": 0.0083, "y": 0.4715}, {"h": 0.1267, "p": "andrzej-bukowski", "w": 0.9833, "x": 0.0083, "y": 0.4715}, {"h": 0.1267, "p": "katarzyna-gubala", "w": 0.9833, "x": 0.0083, "y": 0.4715}, {"h": 0.1267, "p": "jan-gubala", "w": 0.9833, "x": 0.0083, "y": 0.4715}, {"h": 0.1267, "p": "katarzyna-gawron", "w": 0.9833, "x": 0.0083, "y": 0.4715}], "note": "Left-hand page, entry 29. Margin note: died Jan 22, 1947 in Biały Dunajec. Father Jan Bukowski, son of Andrzej and Katarzyna Gubała; mother Wiktoria Gubała, daughter of Jan and Katarzyna Gawron.", "people": ["marianna-babiarz", "jan-bukowski", "wiktoria-gubala", "andrzej-bukowski", "katarzyna-gubala", "jan-gubala", "katarzyna-gawron"], "pl": {"note": "Lewa strona, wpis 29. Notatka na marginesie: zm. 22 stycznia 1947 r. w Białym Dunajcu. Ojciec Jan Bukowski, syn Andrzeja i Katarzyny Gubały; matka Wiktoria Gubała, córka Jana i Katarzyny Gawron.", "ref": "Urodzenia Maruszyna 1881, nr 29", "title": "Chrzest Marianny Bukowskiej"}, "place": "Maruszyna, house 42", "ref": "Maruszyna births 1881, no. 29", "title": "Baptism of Marianna Bukowska", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=4792&sy=3580&kt=1&plik=078.jpg&x=700&y=450&zoom=2.2", "url2": ""}, "s-1890-d": {"date": "Jun 18, 1890", "file": "", "kind": "index", "marks": [], "note": "Aged 60; \"husband of Katarzyna Gubała\".", "people": ["andrzej-bukowski", "katarzyna-gubala"], "pl": {"note": "Lat 60; „mąż Katarzyny Gubały”.", "ref": "Zgony Szaflary 1890, nr 16", "title": "Zgon Andrzeja Bukowskiego"}, "place": "Maruszyna", "ref": "Szaflary deaths 1890, no. 16", "title": "Death of Andrzej Bukowski", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Bukowski&search_name=Andrzej&search_lastname2=&search_name2=&from_date=1890&to_date=1890", "url2": "https://skanoteka.genealodzy.pl/id1855-sy5500-kt1"}, "s-1890-m": {"date": "Jun 10, 1890", "file": "scans/1890-sadelska-maka.jpg", "kind": "scan", "marks": [{"h": 0.1115, "p": "anna-sadelska", "w": 0.9682, "x": 0.0118, "y": 0.3676}], "note": "Anna Sądelska, 25, daughter of Jan Sądelski and Anna Waksmundzka, of Leśnica house 55, married Bartłomiej Mąka, 45, widower of Katarzyna Jucha.", "people": ["anna-sadelska", "jan-sadelski", "anna-waksmundzka"], "pl": {"note": "Anna Sądelska, lat 25, córka Jana Sądelskiego i Anny Waksmundzkiej, z Leśnicy nr 55, poślubiła Bartłomieja Mąkę, lat 45, wdowca po Katarzynie z Juchów.", "ref": "Śluby parafii Szaflary, księga Leśnicy 1867–1944, 1890 nr 6", "title": "Pierwszy ślub Anny Sądelskiej (z Bartłomiejem Mąką)"}, "place": "Leśnica", "ref": "Szaflary parish marriages, Leśnica book 1867–1944, 1890 no. 6", "title": "First marriage of Anna Sądelska (to Bartłomiej Mąka)", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=4792&sy=4525&kt=1&plik=028.jpg&x=700&y=520&zoom=2.6", "url2": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=S&w=06mp&rid=11127&search_lastname=S%C4%85delska&search_name=Anna&search_lastname2=&search_name2=&from_date=1890&to_date=1890"}, "s-1891-d": {"date": "Dec 4, 1891", "file": "", "kind": "index", "marks": [], "note": "Aged 59, husband of Agnieszka Topór.", "people": ["jakub-otreba"], "pl": {"note": "Lat 59, mąż Agnieszki Topór.", "ref": "Zgony 1891, nr 20", "title": "Zgon Jakuba Otręby"}, "place": "Zaskale (per index)", "ref": "Deaths 1891, no. 20", "title": "Death of Jakub Otręba", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Otr%C4%99ba&search_name=Jakub&search_lastname2=&search_name2=&from_date=1891&to_date=1891", "url2": "https://skanoteka.genealodzy.pl/id1855-sy5500-kt2"}, "s-1893-d": {"date": "Jan 27, 1893", "file": "", "kind": "index", "marks": [], "note": "Aged 60, husband of Agnieszka Skiba.", "people": ["walenty"], "pl": {"note": "Lat 60, mąż Agnieszki Skiby.", "ref": "Zgony 1893, nr 1", "title": "Zgon Walentego Furczonia"}, "place": "Leśnica", "ref": "Deaths 1893, no. 1", "title": "Death of Walenty Furczoń", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Furco%C5%84&search_name=Walenty&search_lastname2=&search_name2=&from_date=1893&to_date=1893", "url2": "https://skanoteka.genealodzy.pl/id1855-sy5500-kt4"}, "s-1896-d": {"date": "Dec 15, 1896", "file": "", "kind": "index", "marks": [], "note": "Aged 73; \"husband of Anna Waksmundzka\".", "people": ["jan-sadelski", "anna-waksmundzka"], "pl": {"note": "Lat 73; „mąż Anny Waksmundzkiej”.", "ref": "Zgony Szaflary 1896, nr 12", "title": "Zgon Jana Sądelskiego"}, "place": "Leśnica", "ref": "Szaflary deaths 1896, no. 12", "title": "Death of Jan Sądelski", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=S%C4%85delski&search_name=Jan&search_lastname2=&search_name2=&from_date=1896&to_date=1896", "url2": "https://skanoteka.genealodzy.pl/id1855-sy5500-kt7"}, "s-1896-maria": {"date": "Oct 8, 1896", "file": "scans/1896-furczon-maria.jpg", "kind": "scan", "marks": [{"h": 0.0659, "p": "maria-waliczek", "w": 0.9615, "x": 0.0096, "y": 0.5323}, {"h": 0.0659, "p": "jan-furczon", "w": 0.9615, "x": 0.0096, "y": 0.5323}, {"h": 0.0659, "p": "katarzyna-gryn", "w": 0.9615, "x": 0.0096, "y": 0.5323}, {"h": 0.0659, "p": "walenty", "w": 0.9615, "x": 0.0096, "y": 0.5323}, {"h": 0.0659, "p": "agnieszka-skiba", "w": 0.9615, "x": 0.0096, "y": 0.5323}, {"h": 0.0659, "p": "jan-gryn", "w": 0.9615, "x": 0.0096, "y": 0.5323}, {"h": 0.0659, "p": "marianna-lukaszczyk", "w": 0.9615, "x": 0.0096, "y": 0.5323}], "note": "Right-hand page, entry 28. Born Oct 8 and baptised Oct 11. Father Jan Furczoń, son of Walenty and Agnieszka Skiba; mother Katarzyna Gryń, daughter of Jan and Marianna Łukaszczyk.", "people": ["maria-waliczek", "jan-furczon", "katarzyna-gryn", "walenty", "agnieszka-skiba", "jan-gryn", "marianna-lukaszczyk"], "pl": {"note": "Prawa strona, wpis 28. Urodzona 8 października, ochrzczona 11 października. Ojciec Jan Furczoń, syn Walentego i Agnieszki ze Skibów; matka Katarzyna Gryń, córka Jana i Marianny z Łukaszczyków.", "ref": "Urodzenia Szaflary 1896, Leśnica nr 28", "title": "Chrzest Marii (Marianny) Furczoń"}, "place": "Leśnica, house 46", "ref": "Szaflary births 1896, Leśnica no. 28", "title": "Baptism of Maria (Marianna) Furczoń", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=1855&sy=3505&kt=1&plik=08.jpg&x=700&y=450&zoom=2.2", "url2": ""}, "s-1900-m": {"date": "Feb 20, 1900", "file": "", "kind": "index", "marks": [], "note": "", "people": ["andrzej-babiarz", "marianna-babiarz", "jozef-babiarz", "agnieszka-janik", "jan-bukowski", "wiktoria-gubala"], "pl": {"ref": "Śluby 1900, nr 4", "title": "Ślub Andrzeja Babiarza i Marianny Bukowskiej"}, "place": "Maruszyna", "ref": "Marriages 1900, no. 4", "title": "Marriage of Andrzej Babiarz and Marianna Bukowska", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=S&w=06mp&rid=11127&search_lastname=Babiarz&search_name=Andrzej&search_lastname2=&search_name2=&from_date=1900&to_date=1900", "url2": ""}, "s-1903-m": {"date": "Jun 30, 1903", "file": "", "kind": "index", "marks": [], "note": "", "people": ["michal-otreba", "anna-sadelska", "jakub-otreba", "agnieszka-topor", "jan-sadelski", "anna-waksmundzka"], "pl": {"ref": "Śluby 1903, nr 6", "title": "Ślub Michała Otręby i Anny Mąki z d. Sądelskiej"}, "place": "Leśnica", "ref": "Marriages 1903, no. 6", "title": "Marriage of Michał Otręba and Anna Mąka, née Sądelska", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=S&w=06mp&rid=11127&search_lastname=Otr%C4%99ba&search_name=Micha%C5%82&search_lastname2=&search_name2=&from_date=1903&to_date=1903", "url2": ""}, "s-1906-b": {"date": "Feb 1, 1906", "file": "", "kind": "index", "marks": [], "note": "", "people": ["wladyslaw", "michal-otreba", "anna-sadelska"], "pl": {"ref": "Urodzenia 1906, nr 3", "title": "Urodzenie Władysława Otręby"}, "place": "Leśnica", "ref": "Births 1906, no. 3", "title": "Birth of Władysław Otręba", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=B&w=06mp&rid=7180&search_lastname=Otr%C4%99ba&search_name=W%C5%82adys%C5%82aw&search_lastname2=&search_name2=&from_date=1906&to_date=1906", "url2": ""}, "s-1909-b": {"date": "Apr 9, 1909", "file": "", "kind": "index", "marks": [], "note": "", "people": ["aniela", "andrzej-babiarz", "marianna-babiarz"], "pl": {"ref": "Urodzenia 1909, nr 14", "title": "Urodzenie Anieli Babiarz"}, "place": "Maruszyna", "ref": "Births 1909, no. 14", "title": "Birth of Aniela Babiarz", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=B&w=06mp&rid=7180&search_lastname=Babiarz&search_name=Aniela&search_lastname2=&search_name2=&from_date=1909&to_date=1909", "url2": ""}, "s-1912-d": {"date": "Dec 22, 1912", "file": "scans/1912-babiarz-jozef.jpg", "kind": "scan", "marks": [{"h": 0.1115, "p": "jozef-babiarz", "w": 0.96, "x": 0.02, "y": 0.7019}], "note": "Josephus Babiarz, widower of the late Agnes, aged 91. Her maiden name is not written, so this is a probable rather than a certain match.", "people": ["jozef-babiarz", "agnieszka-janik"], "pl": {"note": "Josephus Babiarz, wdowiec po śp. Agnieszce, lat 91. Nie wpisano jej nazwiska panieńskiego, więc dopasowanie jest prawdopodobne, a nie pewne.", "ref": "Zgony Szaflary 1912, Maruszyna nr 25", "title": "Zgon Józefa Babiarza (prawdopodobny)"}, "place": "Maruszyna", "ref": "Szaflary deaths 1912, Maruszyna no. 25", "title": "Death of Józef Babiarz (probable)", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=1855&sy=5510&kt=2&plik=04.jpg&x=700&y=450&zoom=2.2", "url2": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Babiarz&search_name=J%C3%B3zef&search_lastname2=&search_name2=&from_date=1912&to_date=1912"}, "s-1914-d": {"date": "Dec 29, 1914", "file": "", "kind": "index", "marks": [], "note": "Aged 82, widow of Walenty.", "people": ["agnieszka-skiba"], "pl": {"note": "Lat 82, wdowa po Walentym.", "ref": "Zgony 1914, nr 27", "title": "Zgon Agnieszki Furczoń z d. Skiba"}, "place": "Leśnica", "ref": "Deaths 1914, no. 27", "title": "Death of Agnieszka Furczoń, née Skiba", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Furco%C5%84&search_name=Agnieszka&search_lastname2=&search_name2=&from_date=1914&to_date=1914", "url2": "https://skanoteka.genealodzy.pl/id1855-sy5510-kt4"}, "s-1918-d": {"date": "Nov 2, 1918", "file": "", "kind": "index", "marks": [], "note": "Aged 56, widower of Katarzyna.", "people": ["jan-furczon", "katarzyna-gryn"], "pl": {"note": "Lat 56, wdowiec po Katarzynie.", "ref": "Zgony 1918, nr 16", "title": "Zgon Jana Furczonia"}, "place": "Leśnica", "ref": "Deaths 1918, no. 16", "title": "Death of Jan Furczoń", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Furco%C5%84&search_name=Jan&search_lastname2=&search_name2=&from_date=1918&to_date=1918", "url2": "https://skanoteka.genealodzy.pl/id1855-sy5510-kt8"}, "s-1922-m": {"date": "Feb 21, 1922", "file": "", "kind": "index", "marks": [], "note": "Names Józef's parents as Jan Furczoń and Katarzyna Gryń.", "people": ["jan-furczon", "katarzyna-gryn"], "pl": {"note": "Podaje rodziców Józefa: Jana Furczonia i Katarzynę Gryń.", "ref": "Śluby 1922, nr 3", "title": "Ślub Józefa Furczonia (brata Marii) i Agnieszki Waliczek"}, "place": "Leśnica", "ref": "Marriages 1922, no. 3", "title": "Marriage of Józef Furczoń (Maria's brother) and Agnieszka Waliczek", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=S&w=06mp&rid=11127&search_lastname=Furco%C5%84&search_name=J%C3%B3zef&search_lastname2=&search_name2=&from_date=1922&to_date=1922", "url2": ""}, "s-1923-d": {"date": "Oct 21, 1923", "file": "scans/1923-otreba-agnieszka.jpg", "kind": "scan", "marks": [{"h": 0.041, "p": "agnieszka-topor", "w": 0.96, "x": 0.02, "y": 0.2873}], "note": "Agnes Otręba, widow of Jakub, née Topór, aged 81, house 50. Died Oct 21, buried Oct 23 (the index gives Oct 23).", "people": ["agnieszka-topor"], "pl": {"note": "Agnes Otręba, wdowa po Jakubie, z domu Topór, lat 81, dom nr 50. Zmarła 21 października, pochowana 23 października (indeks podaje 23 października).", "ref": "Zgony Szaflary 1923, Leśnica nr 13", "title": "Zgon Agnieszki Otręby z d. Topór"}, "place": "Leśnica, house 50", "ref": "Szaflary deaths 1923, Leśnica no. 13", "title": "Death of Agnieszka Otręba, née Topór", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=1855&sy=5515&kt=3&plik=003.jpg&x=700&y=450&zoom=2.2", "url2": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Otr%C4%99ba&search_name=Agnieszka&search_lastname2=&search_name2=&from_date=1923&to_date=1923"}, "s-1929-d": {"date": "Mar 17, 1929", "file": "", "kind": "index", "marks": [], "note": "Aged 64, wife of Michał.", "people": ["anna-sadelska", "michal-otreba"], "pl": {"note": "Lat 64, żona Michała.", "ref": "Zgony 1929, nr 13", "title": "Zgon Anny Otręby z d. Sądelskiej"}, "place": "Leśnica, house 63", "ref": "Deaths 1929, no. 13", "title": "Death of Anna Otręba, née Sądelska", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Otr%C4%99ba&search_name=Anna&search_lastname2=&search_name2=&from_date=1929&to_date=1929", "url2": "https://skanoteka.genealodzy.pl/id1855-sy5515-kt9"}, "s-1932-m": {"date": "Jun 7, 1932", "file": "", "kind": "index", "marks": [], "note": "", "people": ["wladyslaw", "aniela"], "pl": {"ref": "Śluby 1932, nr 4", "title": "Ślub Władysława Otręby i Anieli Babiarz"}, "place": "Maruszyna", "ref": "Marriages 1932, no. 4", "title": "Marriage of Władysław Otręba and Aniela Babiarz", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=S&w=06mp&rid=11127&search_lastname=Otr%C4%99ba&search_name=W%C5%82adys%C5%82aw&search_lastname2=&search_name2=&from_date=1932&to_date=1932", "url2": ""}, "s-1939-m": {"date": "Jun 17, 1939", "file": "scans/1939-waliczek-furczon.jpg", "kind": "scan", "marks": [{"h": 0.0786, "p": "andrzej-waliczek", "w": 0.4809, "x": 0.0153, "y": 0.801}, {"h": 0.0786, "p": "maria-waliczek", "w": 0.4504, "x": 0.5344, "y": 0.801}, {"h": 0.0786, "p": "jan-furczon", "w": 0.4504, "x": 0.5344, "y": 0.801}, {"h": 0.0786, "p": "katarzyna-gryn", "w": 0.4504, "x": 0.5344, "y": 0.801}], "note": "Entry 9, across both pages. Groom (left): Andrzej Waliczek, son of Jan and Katarzyna Mucha, born 1911, aged 28, house 9. Bride (right): Maria Furczoń, daughter of Jan and Katarzyna Gryń, born Oct 8, 1896, aged 42, house 45.", "people": ["andrzej-waliczek", "maria-waliczek", "jan-furczon", "katarzyna-gryn"], "pl": {"note": "Wpis 9, na obu stronach. Pan młody (lewa): Andrzej Waliczek, syn Jana i Katarzyny z Muchów, ur. 1911, lat 28, dom nr 9. Panna młoda (prawa): Maria Furczoń, córka Jana i Katarzyny z Gryniów, ur. 8 października 1896, lat 42, dom nr 45.", "ref": "Śluby Leśnica 1939, nr 9", "title": "Ślub Andrzeja Waliczka i Marii Furczoń"}, "place": "Leśnica", "ref": "Leśnica marriages 1939, no. 9", "title": "Marriage of Andrzej Waliczek and Maria Furczoń", "url": "https://skanoteka.genealodzy.pl/index.php?op=pg&id=4792&sy=4525&kt=1&plik=061.jpg&x=700&y=450&zoom=2.2", "url2": ""}, "s-1943-d": {"date": "Apr 15, 1943", "file": "", "kind": "index", "marks": [], "note": "Aged 65.", "people": ["michal-otreba"], "pl": {"note": "Lat 65.", "ref": "Zgony 1943, nr 7", "title": "Zgon Michała Otręby"}, "place": "Leśnica, house 156", "ref": "Deaths 1943, no. 7", "title": "Death of Michał Otręba", "url": "https://geneteka.genealodzy.pl/index.php?op=gt&lang=eng&bdm=D&w=06mp&rid=11132&search_lastname=Otr%C4%99ba&search_name=Micha%C5%82&search_lastname2=&search_name2=&from_date=1943&to_date=1943", "url2": "https://skanoteka.genealodzy.pl/id4792-sy5545-kt1"}, "s-mxuvufgb6a08": {"asset": "fed60c532d0602f77f0f6d7ecb500c1a", "ctype": "image/jpeg", "date": "Nov 10, 1969", "kind": "upload", "marks": [{"h": 0.235, "p": "andrzej-uncle", "w": 0.86, "x": 0.13, "y": 0.335}], "note": "Andrzej Otręba, born Nov 6, 1969, died Nov 10, 1969 in Kraków.", "people": ["andrzej-uncle"], "pl": {"note": "Andrzej Otręba, ur. 6 listopada 1969, zm. 10 listopada 1969 w Krakowie.", "ref": "USC Kraków-Stare Miasto, akt zgonu nr 3960/69 (odpis wydany 15 listopada 1969)", "title": "Odpis skrócony aktu zgonu"}, "place": "Kraków", "ref": "Kraków-Stare Miasto civil registry, death no. 3960/69 (extract issued Nov 15, 1969)", "title": "Extract from Death Certificate"}, "s-mxv1hghctjf7": {"asset": "3a42fcc08c182f9e75fcb9831cf3f214", "ctype": "image/jpeg", "date": "", "kind": "upload", "marks": [], "note": "", "people": ["waliczek-uncle"], "pl": {"title": "Odpis aktu urodzenia"}, "place": "", "ref": "", "title": "Extract from the birth certificate"}}};
+const PL={
+'Gał family tree':'Drzewo genealogiczne rodziny Gałów',
+"Piotr Andrzej Gał's family in Podhale, traced through Szaflary parish books back to the early 1800s":'Rodzina Piotra Andrzeja Gała z Podhala, odtworzona z ksiąg parafii Szaflary aż do początku XIX wieku',
+'Find a person':'Znajdź osobę','Tree':'Drzewo','Records':'Dokumenty','Zoom out':'Pomniejsz','Zoom in':'Powiększ','Fit all':'Pokaż całość','Family tree':'Drzewo genealogiczne',
+'Loading the family tree…':'Wczytywanie drzewa…',
+'Drag to move around · scroll or pinch to zoom · tap a person to see details':'Przeciągnij, aby przesuwać · przewiń lub zsuń palce, aby powiększyć · dotknij osobę, aby zobaczyć dane',
+'View-only copy, December 2026':'Kopia tylko do przeglądania, grudzień 2026',
+'Records and documents':'Akta i dokumenty',
+'Every record behind the tree. Scans show the highlighted entry; tap one to see the whole page and the people it names. Uploaded photos and documents appear here too.':'Wszystkie akta, na których opiera się drzewo. Na skanach zaznaczono właściwy wpis; dotknij skanu, aby zobaczyć całą stronę i wymienione osoby. Tu pojawiają się też przesłane zdjęcia i dokumenty.',
+'Where to search further':'Gdzie szukać dalej',
+'Geneteka index, Szaflary parish':'Indeks Geneteka, parafia Szaflary','Szaflary parish books (scans)':'Księgi parafii Szaflary (skany)','Szaflary civil copies 1890–1915 (scans)':'Duplikaty akt Szaflar 1890–1915 (skany)','Polish State Archives search':'Wyszukiwarka Archiwów Państwowych',
+'Scans: Polskie Towarzystwo Genealogiczne, skanoteka.genealodzy.pl; books held by the Szaflary parish and the National Archive in Kraków, Nowy Sącz branch.':'Skany: Polskie Towarzystwo Genealogiczne, skanoteka.genealodzy.pl; księgi przechowuje parafia Szaflary oraz Archiwum Narodowe w Krakowie, Oddział w Nowym Sączu.',
+'Details':'Szczegóły','Remove mark':'Usuń zaznaczenie','Close':'Zamknij','Fit width':'Dopasuj szerokość',
+'Piotr, brothers and sister':'Piotr i rodzeństwo','Parents, aunts and uncles':'Rodzice, ciotki i wujkowie','Grandparents':'Dziadkowie','Great-grandparents':'Pradziadkowie','2× great-grandparents':'Prapradziadkowie','3× great-grandparents':'Praprapradziadkowie','4× great-grandparents':'Prapraprapradziadkowie',
+'You can view this tree but not change it.':'Możesz oglądać to drzewo, ale nie możesz go zmieniać.','The tree’s storage is full: ':'Miejsce na dane drzewa jest pełne: ','That change was not saved. Please try again.':'Ta zmiana nie została zapisana. Spróbuj ponownie.',
+'Unnamed':'Bez imienia','Couple details':'Szczegóły małżeństwa','Open link':'Otwórz link','Open the scan':'Otwórz skan','Open in Geneteka index':'Otwórz w indeksie Geneteka','Scans of that year':'Skany z tego roku','Open document':'Otwórz dokument',
+'Scanned record':'Skan aktu','Index record':'Wpis w indeksie','Uploaded document':'Przesłany dokument','Photo':'Zdjęcie','Link':'Link','Record':'Akt','Untitled':'Bez tytułu','View page':'Zobacz stronę','Delete':'Usuń','record':'akt',
+'Scanned records, entry highlighted':'Skany aktów z zaznaczonym wpisem','Uploaded documents and photos':'Przesłane dokumenty i zdjęcia','Index records':'Wpisy w indeksie','Links':'Linki','No records yet.':'Brak dokumentów.',
+'Name':'Imię i nazwisko','Maiden name':'Nazwisko panieńskie','Relationship to Piotr':'Pokrewieństwo z Piotrem','Born':'Urodzony(a)','Birthplace':'Miejsce urodzenia','Died':'Zmarły(a)','Place of death':'Miejsce śmierci','Notes':'Uwagi','Save changes':'Zapisz zmiany',
+'Family':'Rodzina','Add a relative':'Dodaj krewnego','Parent':'Rodzic','Partner':'Współmałżonek','Child':'Dziecko','Brother or sister':'Brat lub siostra','Change photo':'Zmień zdjęcie','Upload photo':'Dodaj zdjęcie','Remove photo':'Usuń zdjęcie','Upload document':'Dodaj dokument','Add link':'Dodaj link','Remove':'Usuwanie','this person':'tę osobę',
+'Parents':'Rodzice','Marriage details':'Szczegóły ślubu','Children':'Dzieci','Brothers and sisters':'Rodzeństwo','No relatives linked yet.':'Brak powiązanych krewnych.','Partners':'Małżonkowie','Couple':'Para','Marriage':'Małżeństwo','Married':'Ślub','Place':'Miejsce','Save':'Zapisz','Marriage date not yet known.':'Data ślubu jeszcze nieznana.','No changes':'Brak zmian','Saved':'Zapisano',
+'Two parents are already linked.':'Ta osoba ma już dwoje rodziców.','New person':'Nowa osoba','Cancel':'Anuluj',
+'Title':'Tytuł','Web address (https://…)':'Adres strony (https://…)','Use a web address that starts with https://':'Użyj adresu zaczynającego się od https://','Add a link':'Dodaj link',
+'Uploading needs editor access.':'Przesyłanie wymaga uprawnień do edycji.','Photo changed.':'Zdjęcie zmienione.','Photo added.':'Zdjęcie dodane.','Uploaded.':'Przesłano.','Document':'Dokument',
+'This document opens in a new tab. Marks can only be drawn on image files.':'Ten dokument otworzy się w nowej karcie. Zaznaczenia można rysować tylko na obrazach.','No file attached.':'Brak załączonego pliku.',
+'People in this record':'Osoby w tym akcie','None linked.':'Brak powiązanych osób.','Link another person…':'Powiąż inną osobę…','Link another person':'Powiąż inną osobę','Date':'Data','Reference':'Sygnatura','Save details':'Zapisz szczegóły','Mark saved.':'Zaznaczenie zapisane.','Mark removed.':'Zaznaczenie usunięte.',
+'No one by that name yet.':'Nie ma jeszcze nikogo o tym imieniu.','This tree is empty. Its records have not been added yet.':'To drzewo jest puste. Nie dodano jeszcze danych.','The tree could not be loaded right now.':'Nie udało się teraz wczytać drzewa.','The family tree is taking a while to load. It may be out of date.':'Wczytywanie drzewa trwa dłużej. Dane mogą być nieaktualne.','Sign in to Claude to see this family tree.':'Zaloguj się do Claude, aby zobaczyć to drzewo.',
+'File deleted.':'Plik usunięty.','Link deleted.':'Link usunięty.','Record deleted.':'Akt usunięty.','Deleted.':'Usunięto.','Delete for everyone':'Usuń dla wszystkich',
+'The file is deleted for everyone and can’t be recovered.':'Plik zostanie usunięty dla wszystkich i nie da się go odzyskać.','The link is removed for everyone.':'Link zostanie usunięty dla wszystkich.','The record is removed from the tree for everyone. The original stays online in the archive.':'Akt zostanie usunięty z drzewa dla wszystkich. Oryginał pozostaje w archiwum online.',
+'The photo is deleted and can’t be recovered.':'Zdjęcie zostanie usunięte i nie da się go odzyskać.','Photo removed.':'Zdjęcie usunięte.','This removes them from the tree and from any records that mention them. Their photo is deleted too; records and uploaded documents stay.':'Osoba zostanie usunięta z drzewa i ze wszystkich aktów, które ją wymieniają. Jej zdjęcie też zostanie usunięte; akta i przesłane dokumenty pozostaną.',
+'The record was removed, but its file could not be deleted.':'Akt usunięto, ale nie udało się usunąć jego pliku.','Language':'Język'
+};
+const T=s=>LANG==='pl'&&PL[s]!=null?PL[s]:s;
+const plN=(n,one,few,many)=>n===1?one:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?few:many;
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const GEN=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const NOM=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const MRX='(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?';
+function plDate(v){if(!v)return v;return String(v)
+  .replace(new RegExp(MRX+' (\\d{1,2}),? (\\d{4})','g'),(m,mo,d,y)=>`${+d} ${GEN[MON.indexOf(mo.toLowerCase())]} ${y}`)
+  .replace(new RegExp('(\\d{1,2}) '+MRX+',? (\\d{4})','g'),(m,d,mo,y)=>`${+d} ${GEN[MON.indexOf(mo.toLowerCase())]} ${y}`)
+  .replace(new RegExp(MRX+' (\\d{4})','g'),(m,mo,y)=>`${NOM[MON.indexOf(mo.toLowerCase())]} ${y}`)
+  .replace(/\bc\. ?(\d)/g,'ok. $1').replace(/\(probable\)/g,'(prawdopodobnie)').replace(/\bbefore\b/g,'przed').replace(/\bafter\b/g,'po')}
+function plPlace(v){if(!v)return v;return String(v).replace(/,? ?at home,?/,', w domu,').replace(/\bhouse no\.\s*/g,'nr ').replace(/\bhouse\s+/g,'nr ').replace(/\(per (the )?index\)/,'(według indeksu)').replace(/\bUSA\b/,'USA').replace(/,\s*,/g,',')}
+const ROLE={'you':'Ty','brother':'Brat','sister':'Siostra','father':'Ojciec','mother':'Matka','uncle':'Wujek','aunt':'Ciocia','grandfather':'Dziadek','grandmother':'Babcia','great-grandfather':'Pradziadek','great-grandmother':'Prababcia','great-uncle':'Wujek dziadków','great-aunt':'Ciocia dziadków','son':'Syn','daughter':'Córka','cousin':'Kuzyn(ka)'};
+function plRole(v){if(!v)return v;const s=String(v).trim(),k=s.toLowerCase();if(ROLE[k])return ROLE[k];
+  const m=k.match(/^(\d+)× great-grand(father|mother)$/);if(m){const n=+m[1];return 'Pra'+'pra'.repeat(n-1)+(m[2]==='father'?'dziadek':'babcia')}return s}
+const DATEF=new Set(['born','died','married','date']),PLACEF=new Set(['bplace','dplace','place']);
+const MEN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function enDate(v){if(!v)return v;let r=String(v);GEN.forEach((g,i)=>{r=r.replace(new RegExp('(\\d{1,2}) '+g+' (\\d{4})','g'),(m,d,y)=>`${MEN[i]} ${+d}, ${y}`)});NOM.forEach((g,i)=>{r=r.replace(new RegExp('\\b'+g+' (\\d{4})','g'),(m,y)=>`${MEN[i]} ${y}`)});return r.replace(/\bok\. ?(\d)/g,'c. $1').replace(/\(prawdopodobnie\)/g,'(probable)').replace(/\bprzed\b/g,'before')}
+function tx(o,k){const v=o?o[k]:'';if(LANG!=='pl')return (DATEF.has(k)?enDate(v):v)||'';const ov=o&&o.pl&&o.pl[k];if(ov)return ov;
+  if(DATEF.has(k))return plDate(v)||'';if(PLACEF.has(k))return plPlace(v)||'';if(k==='role')return plRole(v)||'';
+  if(k==='name'&&v==='New person')return T(v);return v||''}
+function applyStatic(){document.documentElement.lang=LANG;document.title=T('Gał family tree');
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T(e.dataset.t)});
+  document.querySelectorAll('[data-ta]').forEach(e=>{const [a,s]=e.dataset.ta.split('|');e.setAttribute(a,T(s))});
+  $('#lgEn').setAttribute('aria-pressed',LANG==='en');$('#lgPl').setAttribute('aria-pressed',LANG==='pl');
+  const z=$('#vzoom');if(z)z.textContent=T(z.getAttribute('aria-pressed')==='true'?'Fit width':'Zoom in')}
+function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('treeLang',l)}catch{}applyStatic();if(status.k)status(status.k);if(S.sel&&!panel.hidden)buildPanel();renderAll();if(!$('#viewer').hidden)drawViewer()}
+
+/* ---------- helpers ---------- */
+const P=id=>id?S.people.get(id):null;
+const httpsUrl=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:'';
+const blob=id=>typeof id==='string'&&/^[\w-]{4,}$/.test(id)?'photos/'+id+'.jpg':'';
+function srcOf(s){if(typeof s.file==='string'&&/^scans\/[\w.-]+\.(jpe?g|png)$/.test(s.file))return s.file;return blob(s.asset)}
+const isImg=s=>!!srcOf(s)&&(s.file||/^image\//.test(s.ctype||''));
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const full=p=>p?tx(p,'name')+(p.maiden?(LANG==='pl'?' (z d. ':' (née ')+p.maiden+')':''):'';
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4200)}
+function status(t){status.k=t||'';const e=$('#status');e.textContent=T(t||'');e.hidden=!t}
+async function write(fn){
+  if(!db||S.ro){toast(T('You can view this tree but not change it.'));return false}
+  try{await fn();return true}catch(e){
+    if(e&&e.code==='invalid_argument'){S.ro=true;buildPanel();toast(T('You can view this tree but not change it.'))}
+    else if(e&&e.code==='quota_exceeded')toast(T('The tree’s storage is full: ')+(e.message||''));
+    else toast(T('That change was not saved. Please try again.'));
+    return false}
+}
+const put=(c,id,d)=>write(()=>db.doc(c+'/'+id).set(d));
+const upd=(c,id,d)=>write(()=>db.doc(c+'/'+id).update(d));
+const del=(c,id)=>write(()=>db.doc(c+'/'+id).delete());
+function unionsOf(id){return[...S.unions.entries()].filter(([,u])=>u.a===id||u.b===id)}
+function parentUnion(id){return[...S.unions.entries()].find(([,u])=>(u.kids||[]).includes(id))}
+function srcFor(id){return[...S.sources.entries()].filter(([,s])=>(s.people||[]).includes(id))}
+
+/* ---------- view transform ---------- */
+const stage=$('#stage'),world=$('#world');
+function applyView(){const v=S.view;world.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.k})`}
+function zoomAt(k,cx,cy){const v=S.view;k=Math.min(2.2,Math.max(.12,k));v.x=cx-(cx-v.x)*(k/v.k);v.y=cy-(cy-v.y)*(k/v.k);v.k=k;applyView()}
+function bounds(){let a=[...S.people.values()];if(!a.length)return null;return{x0:Math.min(...a.map(p=>p.x))-240,y0:Math.min(...a.map(p=>p.y))-40,x1:Math.max(...a.map(p=>p.x))+W+20,y1:Math.max(...a.map(p=>p.y))+H+20}}
+function fitAll(){const b=bounds();if(!b)return;const r=stage.getBoundingClientRect();const k=Math.min(r.width/(b.x1-b.x0),r.height/(b.y1-b.y0),1.2);S.view={k,x:(r.width-(b.x1-b.x0)*k)/2-b.x0*k,y:(r.height-(b.y1-b.y0)*k)/2-b.y0*k};applyView()}
+function centerOn(id,k){const p=P(id);if(!p)return;const r=stage.getBoundingClientRect();const kk=k||Math.max(S.view.k,.7);const pw=$('#panel').hidden||innerWidth<760?0:420;S.view={k:kk,x:(r.width-pw)/2-(p.x+W/2)*kk,y:r.height/2-(p.y+H/2)*kk};applyView()}
+function startView(){const r=stage.getBoundingClientRect();const p=P('piotr')||[...S.people.values()][0];if(!p)return;const k=r.width<700?.55:.75;S.view={k,x:r.width/2-(p.x+W/2)*k,y:r.height-(p.y+H+40)*k};applyView()}
+
+/* ---------- render tree ---------- */
+function scheduleRender(){if(renderQ)return;renderQ=true;requestAnimationFrame(()=>{renderQ=false;renderAll()})}
+function renderAll(){if(S.pending&&P(S.pending))openNew();renderTree();renderNames();if(S.tab==='rec')renderRecords();refreshPanel()}
+function cardHtml(id,p){
+  const me=id==='piotr';const cls=me?'me':(p.side==='m'||p.side==='f'?p.side:'');
+  const ph=blob(p.photo);const n=srcFor(id).length;
+  return `<div class="card ${cls}${S.kind==='p'&&S.sel===id?' sel':''}" tabindex="0" role="button" data-id="${esc(id)}" style="left:${+p.x||0}px;top:${+p.y||0}px">`+
+   (ph?`<img src="${ph}" alt="">`:'')+`<div><div class="nm">${esc(tx(p,'name')||T('Unnamed'))}</div>`+
+   (p.maiden?`<div class="ne">${LANG==='pl'?'z d.':'née'} ${esc(p.maiden)}</div>`:'')+(p.role?`<div class="rl">${esc(tx(p,'role'))}</div>`:'')+
+   (p.born?`<div class="dt">${LANG==='pl'?'Ur.':'Born'} ${esc(tx(p,'born'))}</div>`:'')+(p.died?`<div class="dt">${LANG==='pl'?'Zm.':'Died'} ${esc(tx(p,'died'))}</div>`:'')+
+   `</div>${n?`<span class="dc">${LANG==='pl'?n+' '+plN(n,'dokument','dokumenty','dokumentów'):n+' record'+(n>1?'s':'')}</span>`:''}</div>`}
+function renderTree(){
+  $('#cards').innerHTML=[...S.people.entries()].map(([id,p])=>cardHtml(id,p)).join('');
+  const ys=new Set([...S.people.values()].map(p=>p.y));const b=bounds();
+  $('#rows').innerHTML=b?[...ys].filter(y=>ROWS[y]).map(y=>`<div class="rowl" style="left:${b.x0-10}px;top:${y+44}px">${T(ROWS[y])}</div>`).join(''):'';
+  drawLines();
+}
+function drawLines(){
+  const segs=[],dots=[];const groups=new Map();
+  for(const [id,u] of S.unions){
+    const A=P(u.a),B=P(u.b);let sx=null,sy=null;
+    if(A&&B){const [L,R]=A.x<=B.x?[A,B]:[B,A];const y1=L.y+H/2,y2=R.y+H/2;segs.push(`M${L.x+W} ${y1}L${R.x} ${y2}`);sx=(L.x+W+R.x)/2;sy=(y1+y2)/2;dots.push({id,sx,sy,u})}
+    else if(A||B){const Q=A||B;sx=Q.x+W/2;sy=Q.y+H}
+    const kids=(u.kids||[]).map(P).filter(Boolean);if(!kids.length)continue;
+    const top=Math.min(...kids.map(k=>k.y));const xs=kids.map(k=>k.x+W/2);if(sx!=null)xs.push(sx);
+    const it={sx,sy,kids,top,lo:Math.min(...xs),hi:Math.max(...xs)};
+    if(!groups.has(top))groups.set(top,[]);groups.get(top).push(it)}
+  for(const list of groups.values()){
+    list.sort((a,b)=>a.lo-b.lo);const ends=[];
+    for(const it of list){let lv=0;while(ends[lv]!=null&&ends[lv]>it.lo-12)lv++;ends[lv]=it.hi;
+      const by=it.top-30-lv*22;
+      if(it.sx!=null)segs.push(`M${it.sx} ${it.sy}L${it.sx} ${by}`);
+      segs.push(`M${it.lo} ${by}L${it.hi} ${by}`);
+      for(const k of it.kids)segs.push(`M${k.x+W/2} ${by}L${k.x+W/2} ${k.y}`)}}
+  $('#lines').innerHTML=`<path d="${segs.join('')}"/>`+dots.map(d=>`<circle data-u="${esc(d.id)}" cx="${d.sx}" cy="${d.sy}" r="7" class="${S.kind==='u'&&S.sel===d.id?'sel':''}"><title>${T('Couple details')}</title></circle>`+(d.u.married?`<text data-u="${esc(d.id)}" x="${d.sx}" y="${d.sy-14}">${LANG==='pl'?'śl.':'m.'} ${esc(tx(d.u,'married'))}</text>`:'')).join('');
+}
+function renderNames(){$('#names').innerHTML=[...S.people.values()].map(p=>`<option value="${esc(full(p))}">`).join('')}
+
+/* ---------- excerpt thumbnails ---------- */
+function excerpt(s,pid,sid){
+  const src=srcOf(s);const m=(s.marks||[]).find(x=>x.p===pid)||(s.marks||[])[0];
+  if(!m)return `<div class="ex" data-open="${esc(sid)}" data-p="${esc(pid||'')}" style="height:160px"><img src="${esc(src)}" alt="" style="width:100%"></div>`;
+  const x0=Math.max(0,m.x-.02),y0=Math.max(0,m.y-.015),w=Math.min(1-x0,m.w+.04),h=Math.min(1-y0,m.h+.03);
+  return `<div class="ex" data-open="${esc(sid)}" data-p="${esc(pid||'')}" data-h="${h}"><img src="${esc(src)}" alt="" style="width:${100/w}%;transform:translate(${-x0*100}%,${-y0*100}%)"><i style="left:${(m.x-x0)/w*100}%;width:${m.w/w*100}%;top:${(m.y-y0)/h*100}%;height:${m.h/h*100}%"></i></div>`}
+function sizeExcerpts(root){root.querySelectorAll('.ex[data-h] img').forEach(img=>{const f=()=>{const box=img.parentElement;const hh=img.getBoundingClientRect().height*(+box.dataset.h);if(hh>20)box.style.height=Math.min(hh,240)+'px'};img.complete?f():img.addEventListener('load',f,{once:true})})}
+function srcLinks(s){const a=[];const u=httpsUrl(s.url),u2=httpsUrl(s.url2);
+  if(s.kind==='link'&&u)a.push(`<a href="${esc(u)}" target="_blank" rel="noopener">${T('Open link')}</a>`);
+  else{if(u)a.push(`<a href="${esc(u)}" target="_blank" rel="noopener">${T(/skanoteka/.test(u)?'Open the scan':'Open in Geneteka index')}</a>`);if(u2)a.push(`<a href="${esc(u2)}" target="_blank" rel="noopener">${T('Scans of that year')}</a>`)}
+  if(!s.file&&s.asset&&!isImg(s))a.push(`<a href="${esc(blob(s.asset))}" target="_blank" rel="noopener">${T('Open document')}</a>`);
+  return a.length?`<div class="links">${a.join('')}</div>`:''}
+function recCard(id,s,pid){
+  const ppl=(s.people||[]).map(q=>P(q)?`<button class="chip${q===pid?' on':''}" data-go="${esc(q)}">${esc(tx(P(q),'name'))}</button>`:'').join('');
+  const kind=T({scan:'Scanned record',index:'Index record',upload:'Uploaded document',photo:'Photo',link:'Link'}[s.kind]||'Record');
+  return `<article class="rec">${isImg(s)?excerpt(s,pid,id):''}<h3>${esc(tx(s,'title')||T('Untitled'))}</h3>
+   <div class="meta">${esc(kind)}${s.date?' · '+esc(tx(s,'date')):''}${s.place?' · '+esc(tx(s,'place')):''}${s.ref?'<br>'+esc(tx(s,'ref')):''}</div>
+   ${s.note?`<div class="meta">${esc(tx(s,'note'))}</div>`:''}${ppl?`<div class="chips">${ppl}</div>`:''}
+   <div class="row">${srcLinks(s)}${isImg(s)||!S.ro?`<button data-open="${esc(id)}" data-p="${esc(pid||'')}">${T(isImg(s)?'View page':'Details')}</button>`:''}${db&&!S.ro?`<button class="dang" data-delrec="${esc(id)}" data-p="${esc(pid||'')}" aria-label="${T('Delete')} ${esc(tx(s,'title')||T('record'))}">${T('Delete')}</button>`:''}</div></article>`}
+function renderRecords(){
+  const all=[...S.sources.entries()];const ord={scan:0,upload:1,photo:1,index:2,link:3};
+  const yr=s=>+(String(s.date||'').match(/\d{4}/)||[9999])[0];
+  all.sort((a,b)=>(ord[a[1].kind]??1)-(ord[b[1].kind]??1)||yr(a[1])-yr(b[1]));
+  const sec=(t,l)=>l.length?`<h3>${T(t)}</h3><div class="rgrid">${l.map(([i,s])=>recCard(i,s,'')).join('')}</div>`:'';
+  $('#recList').innerHTML=sec('Scanned records, entry highlighted',all.filter(e=>e[1].kind==='scan'))+sec('Uploaded documents and photos',all.filter(e=>e[1].kind==='upload'||e[1].kind==='photo'))+sec('Index records',all.filter(e=>e[1].kind==='index'))+sec('Links',all.filter(e=>e[1].kind==='link'))||`<p>${T('No records yet.')}</p>`;
+  sizeExcerpts($('#recList'))}
+
+/* ---------- panel ---------- */
+const panel=$('#panel');
+function openPerson(id){S.sel=id;S.kind='p';S.draft=null;buildPanel();scheduleRender()}
+function openUnion(id){S.sel=id;S.kind='u';S.draft=null;buildPanel();scheduleRender()}
+function closePanel(){S.sel=null;S.draft=null;panel.hidden=true;scheduleRender()}
+const chip=q=>P(q)?`<button class="chip" data-go="${esc(q)}">${esc(full(P(q)))}</button>`:'';
+const DTX=['role','born','bplace','died','dplace','notes'];
+const dv=p=>{const o={};for(const k of ['name','maiden','role','born','bplace','died','dplace','notes'])o[k]=tx(p,k);return o};
+function buildPanel(){
+  if(!S.sel){panel.hidden=true;return}
+  if(S.kind==='u')return buildUnion();
+  const p=P(S.sel);if(!p){panel.hidden=true;return}
+  const d=S.draft&&S.draft.id===S.sel?S.draft.v:dv(p);const ph=blob(p.photo);const ed=!!db&&!S.ro;S.panelPhoto=p.photo||'';
+  const fld=(k,l,cls='')=>`<label class="${cls}">${T(l)}<input id="f-${k}" value="${esc(d[k]||'')}"></label>`;
+  panel.innerHTML=`<div class="ph">${ph?`<img src="${ph}" alt="${LANG==='pl'?'Zdjęcie: ':'Photo of '}${esc(p.name)}" data-photo>`:''}<div><h2>${esc(tx(p,'name')||T('Unnamed'))}</h2><div class="meta">${esc([p.maiden&&(LANG==='pl'?'z d. ':'née ')+p.maiden,tx(p,'role')].filter(Boolean).join(' · '))}</div></div><button class="x" id="pclose">${T('Close')}</button></div>
+  ${ed?`<form class="f" id="pform">${fld('name','Name','w')}${fld('maiden','Maiden name')}${fld('role','Relationship to Piotr')}${fld('born','Born')}${fld('bplace','Birthplace')}${fld('died','Died')}${fld('dplace','Place of death')}
+   <label class="w">${T('Notes')}<textarea id="f-notes">${esc(d.notes||'')}</textarea></label><div class="row w" style="grid-column:1/-1"><button class="pri" type="submit">${T('Save changes')}</button><span class="saved" id="psaved"></span></div></form>`
+  :`<div class="info">${p.born?`<p><b>${T('Born')}</b> ${esc(tx(p,'born'))}${p.bplace?', '+esc(tx(p,'bplace')):''}</p>`:''}${p.died?`<p><b>${T('Died')}</b> ${esc(tx(p,'died'))}${p.dplace?', '+esc(tx(p,'dplace')):''}</p>`:''}${p.notes?`<p>${esc(tx(p,'notes'))}</p>`:''}</div>`}
+  <h3>${T('Family')}</h3><div id="pfam"></div>
+  ${ed?`<h3>${T('Add a relative')}</h3><div class="row"><button data-add="parent">${T('Parent')}</button><button data-add="partner">${T('Partner')}</button><button data-add="child">${T('Child')}</button><button data-add="sibling">${T('Brother or sister')}</button></div>`:''}
+  <h3>${T('Records and documents')}</h3>${ed?`<div class="row" style="margin-bottom:10px">${assets?`<button id="upPhoto">${T(p.photo?'Change photo':'Upload photo')}</button>`:''}${p.photo?`<button class="dang" id="rmPhoto">${T('Remove photo')}</button>`:''}${assets?`<button id="upDoc">${T('Upload document')}</button>`:''}<button id="addLink">${T('Add link')}</button></div>`:''}
+  <div class="docs" id="pdocs"></div>
+  ${ed?`<h3>${T('Remove')}</h3><button class="dang" id="pdel">${T('Delete')} ${esc(tx(p,'name')||T('this person'))}</button>`:''}`;
+  panel.hidden=false;refreshPanel();
+  const f=$('#pform');if(f)f.addEventListener('input',()=>{S.draft={id:S.sel,v:formVals()}});
+}
+function formVals(){const v={};for(const k of ['name','maiden','role','born','bplace','died','dplace','notes']){const e=$('#f-'+k);if(e)v[k]=e.value}return v}
+function refreshPanel(){
+  if(panel.hidden||!S.sel)return;
+  if(S.kind==='u'){const b=$('#ukids');if(b)b.innerHTML=unionFam();return}
+  const id=S.sel;if(!P(id)){closePanel();return}
+  if((P(id).photo||'')!==S.panelPhoto){buildPanel();return}
+  const pu=parentUnion(id);const par=pu?[pu[1].a,pu[1].b].filter(Boolean):[];
+  const sib=pu?(pu[1].kids||[]).filter(k=>k!==id):[];
+  const prt=unionsOf(id).map(([uid,u])=>({uid,o:u.a===id?u.b:u.a,u}));
+  const kids=unionsOf(id).flatMap(([,u])=>u.kids||[]);
+  const fam=$('#pfam');if(fam)fam.innerHTML=`<dl class="fam">${par.length?`<dt>${T('Parents')}</dt><dd class="chips">${par.map(chip).join('')}</dd>`:''}
+   ${prt.filter(x=>x.o||x.u.married).length?`<dt>${T('Partner')}</dt>${prt.filter(x=>x.o||x.u.married).map(x=>`<dd class="chips">${chip(x.o)}<button class="chip" data-union="${esc(x.uid)}">${x.u.married?T('Married')+' '+esc(tx(x.u,'married'))+(x.u.place?', '+esc(tx(x.u,'place')):''):T('Marriage details')}</button></dd>`).join('')}`:''}
+   ${kids.length?`<dt>${T('Children')}</dt><dd class="chips">${kids.map(chip).join('')}</dd>`:''}${sib.length?`<dt>${T('Brothers and sisters')}</dt><dd class="chips">${sib.map(chip).join('')}</dd>`:''}</dl>`+(par.length+prt.length+kids.length+sib.length?'':`<p class="meta">${T('No relatives linked yet.')}</p>`);
+  const docs=$('#pdocs');if(docs){const l=srcFor(id);docs.innerHTML=l.length?l.map(([i,s])=>recCard(i,s,id)).join(''):`<p class="meta">${T('No records yet.')}</p>`;sizeExcerpts(docs)}
+}
+function unionFam(){const u=S.unions.get(S.sel);if(!u)return'';return `<dl class="fam"><dt>${T('Partners')}</dt><dd class="chips">${[u.a,u.b].filter(Boolean).map(chip).join('')}</dd>${(u.kids||[]).length?`<dt>${T('Children')}</dt><dd class="chips">${u.kids.map(chip).join('')}</dd>`:''}</dl>`}
+function buildUnion(){
+  const u=S.unions.get(S.sel);if(!u){panel.hidden=true;return}const ed=!!db&&!S.ro;
+  const names=[u.a,u.b].map(P).filter(Boolean).map(p=>tx(p,'name')).join(LANG==='pl'?' i ':' and ');
+  panel.innerHTML=`<div class="ph"><div><h2>${esc(names||T('Couple'))}</h2><div class="meta">${T('Marriage')}</div></div><button class="x" id="pclose">${T('Close')}</button></div>
+  ${ed?`<form class="f" id="uform"><label>${T('Married')}<input id="u-married" value="${esc(tx(u,'married'))}"></label><label>${T('Place')}<input id="u-place" value="${esc(tx(u,'place'))}"></label><label class="w">${T('Notes')}<textarea id="u-note">${esc(tx(u,'note'))}</textarea></label><div class="row" style="grid-column:1/-1"><button class="pri" type="submit">${T('Save')}</button><span class="saved" id="usaved"></span></div></form>`
+  :`<div class="info">${u.married?`<p><b>${T('Married')}</b> ${esc(tx(u,'married'))}${u.place?', '+esc(tx(u,'place')):''}</p>`:`<p>${T('Marriage date not yet known.')}</p>`}${u.note?`<p>${esc(tx(u,'note'))}</p>`:''}</div>`}
+  <h3>${T('Family')}</h3><div id="ukids"></div>`;panel.hidden=false;refreshPanel()}
+
+/* ---------- editing ---------- */
+/* In Polish, edited text goes to the doc's Polish copy (pl); dates and places are stored as typed. In English, editing a field drops its stale Polish copy. */
+function langChanges(o,v,textKeys){const ch={};const pl={...(o.pl||{})};let plCh=false;
+  for(const k in v){const shown=tx(o,k);if(v[k]===shown)continue;
+    if(LANG==='pl'&&textKeys.includes(k)){pl[k]=v[k];plCh=true}
+    else{ch[k]=v[k];if(pl[k]!=null){delete pl[k];plCh=true}}}
+  if(plCh)ch.pl=pl;return ch}
+async function savePerson(e){e.preventDefault();const id=S.sel;const p=P(id);if(!p)return;const v=formVals();
+  const ch=langChanges(p,v,['role','notes']);
+  if(!Object.keys(ch).length){$('#psaved').textContent=T('No changes');return}
+  if(await upd('people',id,ch)){S.draft=null;$('#psaved').textContent=T('Saved');panel.querySelector('h2').textContent=v.name||T('Unnamed')}}
+async function saveUnion(e){e.preventDefault();const u=S.unions.get(S.sel);if(!u)return;const ch=langChanges(u,{married:$('#u-married').value,place:$('#u-place').value,note:$('#u-note').value},['note']);if(!Object.keys(ch).length){$('#usaved').textContent=T('No changes');return}if(await upd('unions',S.sel,ch))$('#usaved').textContent=T('Saved')}
+function centreX(){const e=parentUnion('piotr');if(!e)return null;const A=P(e[1].a),B=P(e[1].b);if(!A||!B)return null;const [L,R]=A.x<=B.x?[A,B]:[B,A];return (L.x+W+R.x)/2}
+function freeX(x,y,side){const c=centreX();let step=side==='m'?-240:240;
+  if(c!=null&&side==='m')x=Math.min(x,c-80-W);if(c!=null&&side==='f')x=Math.max(x,c+80);
+  const a=[...S.people.values()];let n=0;while(n++<80&&a.some(q=>Math.abs(q.y-y)<100&&Math.abs(q.x-x)<220))x+=step;return Math.round(x/10)*10}
+async function addRel(kind){
+  const id=S.sel,p=P(id);if(!p)return;const side=p.side==='self'?'':(p.side||'');const out=side==='m'?-1:1;const nid=newId('p-');
+  const np=(x,y,role)=>({name:T('New person'),maiden:'',role,side,x:Math.round(x),y:Math.round(y),born:'',bplace:'',died:'',dplace:'',notes:''});
+  if(kind==='parent'){const pu=parentUnion(id);
+    if(pu&&pu[1].a&&pu[1].b){toast(T('Two parents are already linked.'));return}
+    if(pu){const other=P(pu[1].a||pu[1].b);const x=freeX(other?other.x+360*out:p.x,p.y-280,side);if(!await put('people',nid,np(x,p.y-280,'')))return;await upd('unions',pu[0],pu[1].a?{b:nid}:{a:nid})}
+    else{const x=freeX(p.x,p.y-280,side);if(!await put('people',nid,np(x,p.y-280,'')))return;await put('unions',newId('u-'),{a:nid,b:'',kids:[id],married:'',place:'',note:''})}}
+  if(kind==='partner'){const x=freeX(p.x+360*out,p.y,side);if(!await put('people',nid,np(x,p.y,'')))return;
+    const open=unionsOf(id).find(([,u])=>!u.a||!u.b);
+    if(open)await upd('unions',open[0],open[1].a===id?{b:nid}:{a:nid});else await put('unions',newId('u-'),{a:id,b:nid,kids:[],married:'',place:'',note:''})}
+  if(kind==='child'){let us=unionsOf(id);const best=us.find(([,u])=>u.a&&u.b)||us[0];
+    const kx=best?(best[1].kids||[]).map(P).filter(Boolean).map(k=>k.x):[];const y=p.y+280;
+    const x=freeX(kx.length?(out<0?Math.min(...kx)-240:Math.max(...kx)+240):p.x,y,side);if(!await put('people',nid,np(x,y,'')))return;
+    if(best)await upd('unions',best[0],{kids:[...(best[1].kids||[]),nid]});else await put('unions',newId('u-'),{a:id,b:'',kids:[nid],married:'',place:'',note:''})}
+  if(kind==='sibling'){const pu=parentUnion(id);const x=freeX(p.x+240*out,p.y,side);if(!await put('people',nid,np(x,p.y,'')))return;
+    if(pu)await upd('unions',pu[0],{kids:[...(pu[1].kids||[]),nid]});else await put('unions',newId('u-'),{a:'',b:'',kids:[id,nid],married:'',place:'',note:''})}
+  S.pending=nid;if(P(nid))openNew()}
+function openNew(){const nid=S.pending;S.pending=null;openPerson(nid);setTimeout(()=>{centerOn(nid);const n=$('#f-name');if(n){n.focus();n.select()}},200)}
+function confirmBox(title,text,ok,go){$('#dlgIn').innerHTML=`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row"><button class="pri" id="dok">${esc(ok)}</button><button id="dno">${T('Cancel')}</button></div>`;$('#dlg').hidden=false;$('#dok').onclick=()=>{$('#dlg').hidden=true;go()};$('#dno').onclick=()=>$('#dlg').hidden=true;$('#dno').focus()}
+function choiceBox(title,text,choices){$('#dlgIn').innerHTML=`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row">${choices.map((c,i)=>`<button class="${c.cls||''}" data-ch="${i}">${esc(c.label)}</button>`).join('')}<button id="dno">${T('Cancel')}</button></div>`;$('#dlg').hidden=false;
+  $('#dlgIn').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{$('#dlg').hidden=true;choices[+b.dataset.ch].go()});$('#dno').onclick=()=>$('#dlg').hidden=true;$('#dno').focus()}
+function assetInUse(aid,skipSource,skipPerson){for(const [k,p] of S.people)if(k!==skipPerson&&p.photo===aid)return true;for(const [k,x] of S.sources)if(k!==skipSource&&x.asset===aid)return true;return false}
+async function dropAsset(aid){if(!assets||!blob(aid))return;try{await assets.delete(aid)}catch(e){if(e&&e.code!=='not_found')toast(T('The record was removed, but its file could not be deleted.'))}}
+function deleteRecord(sid,pid){const s=S.sources.get(sid);if(!s)return;
+  const what=s.kind==='upload'||s.kind==='photo'?'file':s.kind==='link'?'link':'record';
+  const linked=(s.people||[]).filter(P);const others=linked.filter(q=>q!==pid);
+  const note=T(what==='file'?'The file is deleted for everyone and can’t be recovered.':what==='link'?'The link is removed for everyone.':'The record is removed from the tree for everyone. The original stays online in the archive.');
+  const all=async()=>{if(await del('sources',sid)){if(s.asset&&!assetInUse(s.asset,sid))await dropAsset(s.asset);if(V.id===sid)closeViewer();toast(T(what==='file'?'File deleted.':what==='link'?'Link deleted.':'Record deleted.'))}};
+  const pn=()=>tx(P(pid),'name');
+  const one=async()=>{if(await upd('sources',sid,{people:(s.people||[]).filter(q=>q!==pid),marks:(s.marks||[]).filter(m=>m.p!==pid)})){if(V.id===sid){V.p=null;drawViewer()}toast(LANG==='pl'?'Usunięto z: '+pn()+'.':'Removed from '+pn()+'.')}};
+  const t=(LANG==='pl'?'Usunąć „':'Delete “')+(tx(s,'title')||T('Untitled'))+(LANG==='pl'?'”?':'”?');
+  if(pid&&P(pid)&&linked.includes(pid)&&others.length){const n=others.length;const wpl={file:'Ten plik',link:'Ten link',record:'Ten akt'}[what];
+    const body=LANG==='pl'?wpl+' jest powiązany także z '+n+' '+(n===1?'inną osobą':'innymi osobami')+'. Możesz usunąć go tylko u: '+pn()+', albo usunąć dla wszystkich'+(what==='file'?'. Usuniętego pliku nie da się odzyskać.':what==='record'?'. Oryginał pozostaje w archiwum online.':'.')
+      :'This '+what+' is also linked to '+n+(n>1?' other people':' other person')+'. You can remove it from '+pn()+' only, or delete it for everyone'+(what==='file'?'. A deleted file can’t be recovered.':what==='record'?'. The original stays online in the archive.':'.');
+    choiceBox(t,body,[{label:LANG==='pl'?'Usuń tylko u: '+pn():'Remove from '+pn()+' only',go:one},{label:T('Delete for everyone'),cls:'pri',go:all}])}
+  else choiceBox(t,note,[{label:T('Delete'),cls:'pri',go:all}])}
+function removePhoto(id){const p=P(id);if(!p||!p.photo)return;
+  choiceBox(LANG==='pl'?'Usunąć zdjęcie: '+tx(p,'name')+'?':'Remove '+(p.name||'this person')+'’s photo?',T('The photo is deleted and can’t be recovered.'),[{label:T('Remove photo'),cls:'pri',go:async()=>{const aid=p.photo;
+    if(await upd('people',id,{photo:''})){$('#dlg').hidden=true;if(!assetInUse(aid,null,id))await dropAsset(aid);toast(T('Photo removed.'))}}}])}
+function delPerson(){const id=S.sel,p=P(id);if(!p)return;confirmBox(T('Delete')+' '+(tx(p,'name')||T('this person'))+'?',T('This removes them from the tree and from any records that mention them. Their photo is deleted too; records and uploaded documents stay.'),T('Delete'),async()=>{const photo=p.photo;
+  for(const [uid,u] of [...S.unions]){if(u.a!==id&&u.b!==id&&!(u.kids||[]).includes(id))continue;
+    const n={a:u.a===id?'':u.a,b:u.b===id?'':u.b,kids:(u.kids||[]).filter(k=>k!==id)};
+    if(!n.a&&!n.b&&n.kids.length<2)await del('unions',uid);else await upd('unions',uid,n)}
+  for(const [sid,s] of [...S.sources])if((s.people||[]).includes(id))await upd('sources',sid,{people:s.people.filter(q=>q!==id),marks:(s.marks||[]).filter(m=>m.p!==id)});
+  if(await del('people',id)){closePanel();if(photo&&!assetInUse(photo,null,id))await dropAsset(photo);toast(T('Deleted.'))}})}
+function linkBox(){const id=S.sel;$('#dlgIn').innerHTML=`<h3>${T('Add a link')}</h3><form class="f" id="lform"><label class="w">${T('Title')}<input id="l-t" required></label><label class="w">${T('Web address (https://…)')}<input id="l-u" type="url" required placeholder="https://"></label><div class="row" style="grid-column:1/-1"><button class="pri" type="submit">${T('Add link')}</button><button type="button" id="dno">${T('Cancel')}</button></div></form>`;$('#dlg').hidden=false;$('#l-t').focus();$('#dno').onclick=()=>$('#dlg').hidden=true;
+  $('#lform').onsubmit=async e=>{e.preventDefault();const u=$('#l-u').value.trim();if(!httpsUrl(u)){toast(T('Use a web address that starts with https://'));return}
+   if(await put('sources',newId('s-'),{kind:'link',title:$('#l-t').value.trim()||u,url:u,date:'',place:'',ref:'',note:'',people:[id],marks:[]}))$('#dlg').hidden=true}}
+async function upload(file,isPhoto){if(!assets){toast(T('Uploading needs editor access.'));return}const id=S.sel;toast((LANG==='pl'?'Przesyłanie: ':'Uploading ')+file.name+'…');
+  let r;try{r=await assets.upload(file)}catch(e){toast(e&&e.code==='unsupported_type'?e.message:(LANG==='pl'?'Nie udało się przesłać: ':'Upload failed: ')+((e&&e.message)||(LANG==='pl'?'spróbuj ponownie':'try again')));return}
+  if(isPhoto){const old=P(id)?.photo;if(await upd('people',id,{photo:r.id})){if(old&&old!==r.id&&!assetInUse(old,null,id))await dropAsset(old);toast(T(old?'Photo changed.':'Photo added.'))}return}
+  const sid=newId('s-');const img=/^image\//.test(r.contentType||file.type);
+  if(await put('sources',sid,{kind:'upload',title:file.name.replace(/\.[^.]+$/,''),date:'',place:'',ref:'',note:'',people:[id],marks:[],asset:r.id,ctype:r.contentType||file.type}))
+   {toast(img?(LANG==='pl'?'Przesłano. Teraz zaznacz prostokątem wpis: '+(tx(P(id),'name')||'osoba')+'.':'Uploaded. Now drag a box over '+(P(id)?.name||'the person')+'.'):T('Uploaded.'));if(img)setTimeout(()=>openViewer(sid,id,true),400)}}
+
+/* ---------- document viewer ---------- */
+const V={id:null,p:null,marking:false,draft:null};
+function openViewer(sid,pid,mark){const s=S.sources.get(sid);if(!s)return;V.id=sid;V.p=(pid&&((s.people||[]).includes(pid)||mark))?pid:((s.marks||[])[0]?.p||(s.people||[])[0]||null);V.marking=!!mark&&!S.ro;$('#viewer').hidden=false;drawViewer();setTimeout(()=>{const on=$('#vwrap .mk.on');if(on)on.scrollIntoView({block:'center',inline:'center'})},250)}
+function drawViewer(){const s=S.sources.get(V.id);if(!s){$('#viewer').hidden=true;return}const ed=!!db&&!S.ro;
+  $('#vt').textContent=tx(s,'title')||T('Document');const src=srcOf(s);const wrap=$('#vwrap');
+  if(isImg(s)){wrap.innerHTML=`<img src="${esc(src)}" alt="${esc(tx(s,'title')||T('Document'))}" draggable="false">`+(s.marks||[]).map(m=>`<div class="mk${m.p===V.p?' on':''}" style="left:${m.x*100}%;top:${m.y*100}%;width:${m.w*100}%;height:${m.h*100}%">${m.p===V.p||!V.p?`<span>${esc(tx(P(m.p),'name'))}</span>`:''}</div>`).join('')}
+  else wrap.innerHTML=src?`<div class="pdf"><p>${T('This document opens in a new tab. Marks can only be drawn on image files.')}</p><a href="${esc(src)}" target="_blank" rel="noopener">${LANG==='pl'?'Otwórz':'Open'} ${esc(tx(s,'title')||T('Document'))}</a></div>`:srcLinks(s)||`<div class="pdf">${T('No file attached.')}</div>`;
+  wrap.classList.toggle('marking',V.marking);
+  const vm=$('#vmark');const has=(s.marks||[]).some(m=>m.p===V.p);
+  vm.hidden=!(ed&&isImg(s)&&V.p);const vn=tx(P(V.p),'name');vm.textContent=LANG==='pl'?(V.marking?'Zaznacz prostokątem wpis: '+(vn||'wpis'):(has?'Zaznacz ponownie: ':'Zaznacz: ')+vn):(V.marking?'Drag a box over '+(vn||'the entry'):(has?'Redraw mark for ':'Mark ')+vn);
+  $('#vunmark').hidden=!(ed&&has&&!V.marking);$('#vzoom').hidden=!isImg(s);
+  const ppl=(s.people||[]).filter(P);const others=[...S.people.entries()].filter(([q])=>!ppl.includes(q)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'pl'));
+  $('#vside').innerHTML=`<div class="meta">${esc(tx(s,'date'))}${s.place?' · '+esc(tx(s,'place')):''}${s.ref?'<br>'+esc(tx(s,'ref')):''}</div>${s.note?`<p>${esc(tx(s,'note'))}</p>`:''}${srcLinks(s)}
+   <h3>${T('People in this record')}</h3><div class="chips">${ppl.map(q=>`<button class="chip${q===V.p?' on':''}" data-vp="${esc(q)}">${esc(tx(P(q),'name'))}${(s.marks||[]).some(m=>m.p===q)?'':(LANG==='pl'?' · bez zaznaczenia':' · no mark')}</button>`).join('')||`<span class="meta">${T('None linked.')}</span>`}</div>
+   ${ed?`<div class="row" style="margin-top:8px"><select id="vadd" aria-label="${T('Link another person')}"><option value="">${T('Link another person…')}</option>${others.map(([q,p])=>`<option value="${esc(q)}">${esc(full(p))}</option>`).join('')}</select>${V.p&&ppl.includes(V.p)?`<button id="vrem">${LANG==='pl'?'Odłącz':'Unlink'} ${esc(tx(P(V.p),'name'))}</button>`:''}</div>
+   <h3>${T('Details')}</h3><form class="f" id="vform"><label class="w">${T('Title')}<input id="v-title" value="${esc(tx(s,'title'))}"></label><label>${T('Date')}<input id="v-date" value="${esc(tx(s,'date'))}"></label><label>${T('Place')}<input id="v-place" value="${esc(tx(s,'place'))}"></label><label class="w">${T('Reference')}<input id="v-ref" value="${esc(tx(s,'ref'))}"></label><label class="w">${T('Notes')}<textarea id="v-note">${esc(tx(s,'note'))}</textarea></label><div class="row" style="grid-column:1/-1"><button class="pri" type="submit">${T('Save details')}</button><span class="saved" id="vsaved"></span></div></form>
+   <h3>${T('Remove')}</h3><button class="dang" id="vdel">${LANG==='pl'?{file:'Usuń ten plik',link:'Usuń ten link',record:'Usuń ten akt'}[s.kind==='upload'||s.kind==='photo'?'file':s.kind==='link'?'link':'record']:'Delete this '+(s.kind==='upload'||s.kind==='photo'?'file':s.kind==='link'?'link':'record')}</button>`:''}`}
+function closeViewer(){$('#viewer').hidden=true;V.id=null;V.marking=false}
+let drawSt=null;
+const vw=$('#vwrap');
+vw.addEventListener('pointerdown',e=>{if(!V.marking||e.button>0)return;const r=vw.getBoundingClientRect();drawSt={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,r};vw.setPointerCapture(e.pointerId);let d=$('#vwrap .draft');if(!d){d=document.createElement('div');d.className='mk draft on';vw.appendChild(d)}e.preventDefault()});
+vw.addEventListener('pointermove',e=>{if(!drawSt)return;const r=drawSt.r;const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;const b={x:Math.max(0,Math.min(x,drawSt.x)),y:Math.max(0,Math.min(y,drawSt.y)),w:Math.abs(x-drawSt.x),h:Math.abs(y-drawSt.y)};V.draft=b;const d=$('#vwrap .draft');Object.assign(d.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%'})});
+vw.addEventListener('pointerup',async()=>{if(!drawSt)return;drawSt=null;const b=V.draft;V.draft=null;if(!b||b.w<.01||b.h<.005){$('#vwrap .draft')?.remove();return}
+  const s=S.sources.get(V.id);const r4=n=>Math.round(Math.min(1,Math.max(0,n))*1e4)/1e4;
+  const marks=(s.marks||[]).filter(m=>m.p!==V.p).concat([{p:V.p,x:r4(b.x),y:r4(b.y),w:r4(b.w),h:r4(b.h)}]);
+  const people=(s.people||[]).includes(V.p)?s.people:[...(s.people||[]),V.p];V.marking=false;
+  if(await upd('sources',V.id,{marks,people}))toast(T('Mark saved.'));drawViewer()});
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-open],circle,text,[data-photo]');if(!t)return;
+  if(t.id==='pclose')return closePanel();
+  if(t.dataset.go){const id=t.dataset.go;if(!$('#viewer').hidden)closeViewer();setTab('tree');openPerson(id);centerOn(id);return}
+  if(t.dataset.union)return openUnion(t.dataset.union);
+  if(t.dataset.u&&t.closest('#lines'))return openUnion(t.dataset.u);
+  if(t.dataset.delrec)return deleteRecord(t.dataset.delrec,t.dataset.p||null);
+  if(t.dataset.open)return openViewer(t.dataset.open,t.dataset.p||null);
+  if(t.dataset.add)return addRel(t.dataset.add);
+  if(t.dataset.vp){V.p=t.dataset.vp;V.marking=false;drawViewer();setTimeout(()=>$('#vwrap .mk.on')?.scrollIntoView({block:'center',inline:'center'}),50);return}
+  if(t.hasAttribute('data-photo')){const p=P(S.sel);if(p){$('#dlgIn').innerHTML=`<img src="${blob(p.photo)}" alt="${LANG==='pl'?'Zdjęcie: ':'Photo of '}${esc(p.name)}" style="width:100%;border-radius:8px"><div class="row" style="margin-top:10px">${db&&!S.ro?`<button class="dang" id="dph">${T('Remove photo')}</button>`:''}<button id="dno">${T('Close')}</button></div>`;$('#dlg').hidden=false;$('#dno').onclick=()=>$('#dlg').hidden=true;const r=$('#dph');if(r)r.onclick=()=>removePhoto(S.sel)}return}
+  switch(t.id){
+   case 'pdel':return delPerson();case 'addLink':return linkBox();
+   case 'upPhoto':return $('#fPhoto').click();case 'upDoc':return $('#fDoc').click();
+   case 'vclose':return closeViewer();
+   case 'vzoom':{const z=$('#vwrap').classList.toggle('zoom');t.setAttribute('aria-pressed',z);t.textContent=T(z?'Fit width':'Zoom in');setTimeout(()=>$('#vwrap .mk.on')?.scrollIntoView({block:'center',inline:'center'}),50);return}
+   case 'vmark':V.marking=!V.marking;return drawViewer();
+   case 'vunmark':{const s=S.sources.get(V.id);if(await upd('sources',V.id,{marks:(s.marks||[]).filter(m=>m.p!==V.p)}))toast(T('Mark removed.'));return drawViewer()}
+   case 'vrem':{const s=S.sources.get(V.id);const q=V.p;if(await upd('sources',V.id,{people:s.people.filter(x=>x!==q),marks:(s.marks||[]).filter(m=>m.p!==q)})){V.p=null;drawViewer()}return}
+   case 'vdel':return deleteRecord(V.id,V.p);
+   case 'rmPhoto':return removePhoto(S.sel);
+  }});
+document.addEventListener('submit',e=>{if(e.target.id==='pform')savePerson(e);if(e.target.id==='uform')saveUnion(e);
+  if(e.target.id==='vform'){e.preventDefault();{const s0=S.sources.get(V.id)||{};const ch=langChanges(s0,{title:$('#v-title').value,date:$('#v-date').value,place:$('#v-place').value,ref:$('#v-ref').value,note:$('#v-note').value},['title','ref','note']);if(!Object.keys(ch).length){$('#vsaved').textContent=T('No changes')}else upd('sources',V.id,ch).then(ok=>{if(ok)$('#vsaved').textContent=T('Saved')})}}});
+document.addEventListener('change',async e=>{if(e.target.id==='vadd'&&e.target.value){const q=e.target.value;const s=S.sources.get(V.id);if(await upd('sources',V.id,{people:[...(s.people||[]),q]})){V.p=q;drawViewer()}}
+  if(e.target.id==='fPhoto'||e.target.id==='fDoc'){const f=e.target.files[0];e.target.value='';if(f)upload(f,e.target.id==='fPhoto')}});
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPerson(c.dataset.id);return}if(e.key==='Escape'){if(!$('#dlg').hidden)$('#dlg').hidden=true;else if(!$('#viewer').hidden)closeViewer();else if(!panel.hidden)closePanel()}});
+$('#find').addEventListener('change',e=>{const v=e.target.value.trim().toLowerCase();if(!v)return;const hit=[...S.people.entries()].find(([,p])=>full(p).toLowerCase()===v||(p.name||'').toLowerCase()===v)||[...S.people.entries()].find(([,p])=>full(p).toLowerCase().includes(v)||(p.name||'').toLowerCase().includes(v));if(hit){setTab('tree');openPerson(hit[0]);centerOn(hit[0]);e.target.value=''}else toast(T('No one by that name yet.'))});
+function setTab(t){if(t==='rec'&&S.tab!=='rec'&&!panel.hidden)closePanel();S.tab=t;$('#records').hidden=t!=='rec';$('#tabTree').setAttribute('aria-pressed',t!=='rec');$('#tabRec').setAttribute('aria-pressed',t==='rec');$('#zoomer').hidden=t==='rec';$('#hint').hidden=t==='rec';if(t==='rec')renderRecords();try{if(t==='rec'&&location.hash!=='#records')history.replaceState(null,'','#records');else if(t!=='rec'&&location.hash==='#records')history.replaceState(null,'','#tree')}catch{}}
+$('#tabTree').onclick=()=>setTab('tree');$('#lgEn').onclick=()=>setLang('en');$('#lgPl').onclick=()=>setLang('pl');$('#tabRec').onclick=()=>setTab('rec');
+addEventListener('hashchange',()=>setTab(location.hash==='#records'?'rec':'tree'));
+$('#zin').onclick=()=>{const r=stage.getBoundingClientRect();zoomAt(S.view.k*1.25,r.width/2,r.height/2)};
+$('#zout').onclick=()=>{const r=stage.getBoundingClientRect();zoomAt(S.view.k/1.25,r.width/2,r.height/2)};
+$('#zfit').onclick=fitAll;
+
+/* pan, pinch, drag cards */
+const pts=new Map();let pan=null,pinch=null,drag=null;
+stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoomAt(S.view.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+stage.addEventListener('pointerdown',e=>{const ud=e.target.closest('circle,text');if(ud&&ud.dataset.u){openUnion(ud.dataset.u);return}const r=stage.getBoundingClientRect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});
+  if(pts.size===2){drag=null;pan=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:S.view.k};return}
+  const card=e.target.closest('.card');
+  if(card){drag={id:card.dataset.id,el:card,sx:e.clientX,sy:e.clientY,ox:P(card.dataset.id)?.x||0,oy:P(card.dataset.id)?.y||0,moved:false}}
+  else if(!e.target.closest('circle,text')){pan={sx:e.clientX,sy:e.clientY,vx:S.view.x,vy:S.view.y};stage.classList.add('pan')}
+  stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});
+  if(pinch&&pts.size===2){const [a,b]=[...pts.values()];zoomAt(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
+  if(pan){S.view.x=pan.vx+e.clientX-pan.sx;S.view.y=pan.vy+e.clientY-pan.sy;applyView();return}
+  if(drag){const dx=(e.clientX-drag.sx)/S.view.k,dy=(e.clientY-drag.sy)/S.view.k;if(!drag.moved&&Math.hypot(dx*S.view.k,dy*S.view.k)<7)return;
+    if(!db||S.ro){drag=null;return}
+    if(!drag.moved){drag.moved=true;drag.el.classList.add('drag');pan=null}
+    const p=P(drag.id);if(!p)return;const np={...p,x:Math.round((drag.ox+dx)/10)*10,y:Math.round((drag.oy+dy)/10)*10};S.people.set(drag.id,np);drag.el.style.left=np.x+'px';drag.el.style.top=np.y+'px';drawLines()}});
+async function endPtr(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;stage.classList.remove('pan');pan=null;
+  if(drag){const d=drag;drag=null;if(d.moved){const p=P(d.id);if(p&&(p.x!==d.ox||p.y!==d.oy)){if(!await upd('people',d.id,{x:p.x,y:p.y})){S.people.set(d.id,{...p,x:d.ox,y:d.oy});scheduleRender()}}}else openPerson(d.id)}}
+stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
+
+/* ---------- data ---------- */
+function sub(name,map){let first=true;
+  db.collection(name).onSnapshot(snap=>{map.clear();for(const d of snap.docs)map.set(d.id,d.data());
+    if(!snap.metadata.fromCache)S.got[name]=true;
+    if(S.got.people&&S.got.unions&&S.got.sources){clearTimeout(boot.t);status(S.people.size?'':('This tree is empty. Its records have not been added yet.'))}
+    if(name==='people'&&S.people.size&&!fitted){fitted=true;if(!S.view)startView();else applyView()}
+    if(S.sel&&!panel.hidden&&first&&name!=='sources'){first=false;buildPanel()}
+    if(!$('#viewer').hidden&&name==='sources'&&!V.marking&&!drawSt){const a=document.activeElement;if(!(a&&a.closest('#vside form')))drawViewer()}
+    scheduleRender()},e=>{clearTimeout(boot.t);status(('The tree could not be loaded right now.'))})}
+function boot(){db=null;assets=null;S.ro=true;
+  for(const [n,m] of [['people',S.people],['unions',S.unions],['sources',S.sources]]){m.clear();for(const [k,v] of Object.entries(SNAP[n]||{}))m.set(k,v);S.got[n]=true}
+  status('');if(S.people.size&&!fitted){fitted=true;if(!S.view)startView();else applyView()}
+  scheduleRender();if(S.sel)buildPanel()}
+
+function start(d){d=d||{};applyStatic();$('#status').textContent=T('Loading the family tree…');
+  if(d.view&&isFinite(d.view.k))S.view=d.view;if(d.sel){S.sel=d.sel;S.kind=d.kind||'p';S.draft=d.draft||null}
+  setTab(location.hash==='#records'||d.tab==='rec'?'rec':'tree');if(S.view)applyView();boot()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({view:S.view,sel:S.sel,kind:S.kind,tab:S.tab,draft:S.draft}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+const sizeObs=new ResizeObserver(()=>{if(S.view)applyView()});sizeObs.observe(stage);
+}
+</script>
+</body>
+</html>
