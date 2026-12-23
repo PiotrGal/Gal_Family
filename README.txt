@@ -1,10 +1,13 @@
-Gał family tree - self-hosted copy (snapshot of 20 Dec 2026)
+Gał family tree - self-hosted copy (snapshot of 23 Dec 2026)
 
 Contents
-  index.html   the whole page: people, records, photos, scans and the English/Polski switch are all built in
+  index.html   the page: people, couples, records and the English/Polski switch are built in
+  photos/      portraits, gravestones and certificates
+  scans/       parish book pages
+  Keep both folders next to index.html, or the pictures will not show.
 
 View it on your own computer
-  Unzip the folder and double-click index.html. No internet needed except for the fonts.
+  Download the whole repository (Code > Download ZIP), unzip it and double-click index.html. No internet needed except for the fonts.
 
 Put it on the web (any static host works; keep the folder structure as is)
   - Netlify: go to app.netlify.com/drop and drag the unzipped folder onto the page.
